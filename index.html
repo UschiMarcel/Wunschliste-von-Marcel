@@ -171,7 +171,8 @@ const ITEMS = [
  {n:"What Design Can't Do",s:"Silvio Lorusso",k:"Buch",st:"Amazon",p:22,u:"https://amzn.eu/d/f8qqYOo",i:"https://images.thalia.media/03/-/6fd7e984ad7348b7bb362b8c1d725bb1/what-design-can-t-do-taschenbuch-silvio-lorusso-englisch.jpeg"},
  {n:"Buster + Punch Take-Out Lampe",s:"Tischleuchte",k:"Möbel",st:"Buster + Punch",p:280,u:"https://uk.busterandpunch.com/products/takeout-portable-table-light?variant=50574952497437",i:"https://uk.busterandpunch.com/cdn/shop/files/bp_takeout_brass_ust-054282_a1_on_web_bc14ea1a-8b12-4720-99e3-d65c517d866a.jpg?v=1786013339&width=1200",no:"In Stahl."}
 ];
-ITEMS.forEach((it,i)=>{it.id="w26-"+(i+1);it.o=i});
+const slug=n=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+ITEMS.forEach((it,i)=>{it.id=slug(it.n);it.o=i;if(it.i)it.img=".bilder/"+it.id+".jpg"});
 
 // Vergeben-Status: im Browser gespeichert (Testversion, nicht geteilt)
 const KEY="rittau-wunschliste-2026-taken";
@@ -202,8 +203,8 @@ function render(){
   if(!list.length){el.innerHTML=`<p class="empty">Hier ist alles vergeben. Danke euch!</p>`;return}
   el.innerHTML=list.map((it,idx)=>{
     const t=!!taken[it.id]||!!it.v;
-    const media=it.i
-      ?`<img src="${esc(it.i)}" alt="${esc(it.n)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<span>Bild folgt</span>'}))">`
+    const media=it.img
+      ?`<img src="${esc(it.img)}" alt="${esc(it.n)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<span>Bild folgt</span>'}))">`
       :`<div class="ph"><span>Bild folgt</span></div>`;
     return `<article class="item${t?" taken":""}${asking===it.id?" asking":""}" data-id="${it.id}">
       <div class="media">${media}<div class="taken-tag">${it.v?"Vergriffen":"Vergeben"}</div></div>
