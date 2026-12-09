@@ -87,11 +87,11 @@ footer p{font-size:14px;color:var(--ink-3)}
   .item{grid-template-columns:1fr;grid-template-rows:auto}
   .item .media,.item .info,.item .actions{grid-column:1;grid-row:auto}
 }
-.platz{display:none}
+.platz{display:flex;position:absolute;top:10px;left:10px;min-width:32px;height:32px;padding:0 9px;align-items:center;justify-content:center;
+  background:var(--paper);border:1px solid var(--ink);border-radius:999px;font:600 14px/1 var(--sans);z-index:1}
 .where{display:none}
 @media (max-width:760px){
-  .platz{display:flex;position:absolute;top:8px;left:8px;min-width:30px;height:30px;padding:0 8px;align-items:center;justify-content:center;
-    background:var(--paper);border:1px solid var(--ink);border-radius:999px;font:600 13px/1 var(--sans);z-index:1}
+  .platz{top:8px;left:8px;min-width:30px;height:30px;padding:0 8px;font-size:13px}
   .where{display:flex;position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:10;
     background:var(--lav);border:1px solid var(--ink);border-radius:999px;padding:10px 16px;font:600 14px/1 var(--sans);white-space:nowrap;
     transition:opacity .2s,transform .2s}
@@ -127,7 +127,7 @@ footer p{font-size:14px;color:var(--ink-3)}
     <div class="filters" id="filters"></div>
     <div class="sort" id="sort">
       <button class="chip" data-sort="list" aria-pressed="true">Reihenfolge</button>
-      <button class="chip" data-sort="price" aria-pressed="false">Preis ↑</button>
+      <button class="chip" data-sort="price" aria-pressed="false" title="Tippen: günstig zuerst, nochmal: teuer zuerst, nochmal: aus">Preis</button>
       <button class="chip" data-hide aria-pressed="false">Nur offene</button>
     </div>
   </div>
@@ -275,7 +275,8 @@ function renderStats(){
 }
 function render(){
   let list=ITEMS.filter(i=>cat==="Alle"||i.k===cat).filter(i=>!(hide&&(taken[i.id]||i.v)));
-  list.sort(sort==="list"?(a,b)=>a.o-b.o:(a,b)=>(a.p??1e9)-(b.p??1e9));
+  const preis=(a,b,r)=>(a.p==null)-(b.p==null)||(a.p==null?a.o-b.o:r*(a.p-b.p)||a.o-b.o);
+  list.sort(sort==="up"?(a,b)=>preis(a,b,1):sort==="down"?(a,b)=>preis(a,b,-1):(a,b)=>a.o-b.o);
   const el=document.getElementById("list");
   if(!list.length){el.innerHTML=`<p class="empty">Hier ist alles vergeben. Danke euch!</p>`;return}
   el.innerHTML=list.map((it,idx)=>{
@@ -306,7 +307,13 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   const card=b.closest(".item"), id=card&&card.dataset.id;
   if(b.dataset.cat){cat=b.dataset.cat;all();return}
-  if(b.dataset.sort){sort=b.dataset.sort;document.querySelectorAll("[data-sort]").forEach(x=>x.setAttribute("aria-pressed",x===b));render();return}
+  if(b.dataset.sort){
+    sort=b.dataset.sort==="list"?"list":sort==="up"?"down":sort==="down"?"list":"up";
+    const pb=document.querySelector('[data-sort="price"]'), lb=document.querySelector('[data-sort="list"]');
+    pb.textContent=sort==="up"?"Preis ↑":sort==="down"?"Preis ↓":"Preis";
+    pb.setAttribute("aria-label",sort==="up"?"Preis: günstig zuerst":sort==="down"?"Preis: teuer zuerst":"Nach Preis sortieren");
+    pb.setAttribute("aria-pressed",sort!=="list");lb.setAttribute("aria-pressed",sort==="list");
+    render();setTimeout(wo);return}
   if(b.hasAttribute("data-hide")){hide=!hide;b.setAttribute("aria-pressed",hide);render();return}
   if(b.hasAttribute("data-ask")){asking=id;render();return}
   if(b.hasAttribute("data-cancel")){asking=null;render();return}
