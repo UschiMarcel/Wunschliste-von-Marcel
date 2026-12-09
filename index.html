@@ -44,6 +44,7 @@ a{color:inherit}
 
 .stats{padding:0 0 18px;border-bottom:1px solid var(--ink);font-size:15px;color:var(--ink-2)}
 .stats b{color:var(--ink);font-weight:600}
+.hinweis{margin:16px 0 0;background:var(--field);border-radius:14px;padding:12px 16px;font-size:15px}
 
 .list{display:grid;grid-template-columns:1fr 1fr}
 .item{display:grid;grid-template-columns:44% 1fr;grid-template-rows:1fr auto;column-gap:24px;row-gap:16px;padding:28px 24px 28px 0;border-bottom:1px solid var(--ink)}
@@ -121,6 +122,7 @@ footer p{font-size:14px;color:var(--ink-3)}
     </div>
   </div>
   <div class="stats" id="stats"></div>
+  <p class="hinweis" id="hinweis" hidden></p>
 
   <div class="list" id="list"></div>
 
@@ -175,10 +177,38 @@ const slug=n=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").re
 ITEMS.forEach((it,i)=>{it.id=slug(it.n);it.o=i;if(it.i)it.img=".bilder/"+it.id+".jpg"});
 
 // Vergeben-Status: im Browser gespeichert (Testversion, nicht geteilt)
-const KEY="rittau-wunschliste-2026-taken";
-let taken={};
-try{taken=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){taken={}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(taken))}catch(e){}}
+// Supabase: Projekt-URL und öffentlicher Schlüssel (anon/publishable). Leer = Testmodus nur in diesem Browser.
+const SUPABASE_URL="";
+const SUPABASE_KEY="";
+const ONLINE=!!(SUPABASE_URL&&SUPABASE_KEY);
+const KEY="wunschliste-marcel-meine";   // Codes der Wünsche, die in diesem Browser markiert wurden
+let taken={}, mine={}, busy=false;
+try{mine=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){mine={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}}
+if(!ONLINE)Object.keys(mine).forEach(id=>taken[id]=true);
+async function rpc(fn,body){
+  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+async function laden(){
+  if(!ONLINE)return;
+  try{const ids=await rpc("vergeben_liste");taken={};ids.forEach(x=>taken[typeof x==="string"?x:x.vergeben_liste]=true);hinweis("")}
+  catch(e){hinweis("Der Stand konnte gerade nicht geladen werden. Lade die Seite gleich nochmal neu.")}
+  renderStats();render();
+}
+function hinweis(t){const el=document.getElementById("hinweis");if(el){el.textContent=t;el.hidden=!t}}
+async function markieren(id){
+  if(!ONLINE){taken[id]=true;mine[id]="lokal";save();return}
+  const code=await rpc("vergeben",{p_id:id});
+  if(!code){hinweis("Schade, das hat gerade jemand anderes genommen.");return}
+  mine[id]=code;save();taken[id]=true;
+}
+async function freigeben(id){
+  if(!ONLINE){delete taken[id];delete mine[id];save();return}
+  const ok=await rpc("freigeben",{p_id:id,p_code:mine[id]});
+  if(ok){delete taken[id];delete mine[id];save()}
+}
 
 let cat="Alle", sort="list", hide=false, asking=null;
 const cats=["Alle",...[...new Set(ITEMS.map(i=>i.k))]];
@@ -216,7 +246,7 @@ function render(){
       </div>
       <div class="actions">
           ${it.v?`<button class="btn" disabled title="Der Druck ist im Shop nicht mehr erhältlich">Im Shop ansehen →</button><button class="btn" disabled title="Vergriffen, kann gerade nicht verschenkt werden">Vergriffen</button>`:`<a class="btn" href="${esc(it.u)}" target="_blank" rel="noopener">Im Shop ansehen →</a>
-          ${t?`<button class="btn" data-undo>Doch nicht</button>`:`<button class="btn primary take" data-ask>Ich schenk das</button>`}`}
+          ${t?(mine[it.id]?`<button class="btn" data-undo>Doch nicht</button>`:`<button class="btn" disabled title="Hat schon jemand anderes übernommen">Vergeben</button>`):`<button class="btn primary take" data-ask>Ich schenk das</button>`}`}
           <div class="confirm"><p>Sicher? Dann sehen alle anderen es als vergeben.</p>
             <div class="row"><button class="btn primary" data-take>Ja, ist meins</button><button class="btn" data-cancel>Abbrechen</button></div>
           </div>
@@ -225,7 +255,7 @@ function render(){
 }
 function all(){renderFilters();renderStats();render()}
 
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   const card=b.closest(".item"), id=card&&card.dataset.id;
   if(b.dataset.cat){cat=b.dataset.cat;all();return}
@@ -233,10 +263,13 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-hide")){hide=!hide;b.setAttribute("aria-pressed",hide);render();return}
   if(b.hasAttribute("data-ask")){asking=id;render();return}
   if(b.hasAttribute("data-cancel")){asking=null;render();return}
-  if(b.hasAttribute("data-take")){taken[id]=true;asking=null;save();renderStats();render();return}
-  if(b.hasAttribute("data-undo")){delete taken[id];save();renderStats();render();return}
+  if(b.hasAttribute("data-take")||b.hasAttribute("data-undo")){
+    if(busy)return;busy=true;b.disabled=true;
+    try{b.hasAttribute("data-take")?await markieren(id):await freigeben(id)}
+    catch(err){hinweis("Das hat nicht geklappt. Prüf kurz dein Internet und versuch es nochmal.")}
+    busy=false;asking=null;await laden();renderStats();render();return}
 });
-all();
+all();laden();
 </script>
 </body>
 </html>
