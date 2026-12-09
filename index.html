@@ -177,38 +177,64 @@ const slug=n=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").re
 ITEMS.forEach((it,i)=>{it.id=slug(it.n);it.o=i;if(it.i)it.img=".bilder/"+it.id+".jpg"});
 
 // Vergeben-Status: im Browser gespeichert (Testversion, nicht geteilt)
-// Supabase: Projekt-URL und öffentlicher Schlüssel (anon/publishable). Leer = Testmodus nur in diesem Browser.
-const SUPABASE_URL="";
-const SUPABASE_KEY="";
-const ONLINE=!!(SUPABASE_URL&&SUPABASE_KEY);
+// Speicher: eine JSON-Datei in einem GitHub-Repo. Token = fein eingestellter Token, nur für dieses eine Repo,
+// nur „Contents: Read and write“. Leer = Testmodus nur in diesem Browser.
+const GH_OWNER="UschiMarcel";
+const GH_REPO="grundkurs-daten";
+const GH_PATH="wunschliste/vergeben.json";
+const GH_TOKEN="";
+const ONLINE=!!GH_TOKEN;
 const KEY="wunschliste-marcel-meine";   // Codes der Wünsche, die in diesem Browser markiert wurden
 let taken={}, mine={}, busy=false;
 try{mine=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){mine={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}}
 if(!ONLINE)Object.keys(mine).forEach(id=>taken[id]=true);
-async function rpc(fn,body){
-  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+const API="https://api.github.com/repos/"+GH_OWNER+"/"+GH_REPO+"/contents/"+GH_PATH;
+const HDR={"Authorization":"Bearer "+GH_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function lesen(){
+  const r=await fetch(API+"?t="+Date.now(),{headers:HDR,cache:"no-store"});
+  if(r.status===404)return {sha:null,data:{vergeben:{}}};
   if(!r.ok)throw new Error(r.status);
-  return r.json();
+  const j=await r.json();
+  return {sha:j.sha,data:JSON.parse(b64d(j.content))};
+}
+async function schreiben(aendern,nachricht){
+  for(let versuch=0;versuch<3;versuch++){
+    const {sha,data}=await lesen();
+    const ergebnis=await aendern(data);
+    if(ergebnis===false)return false;
+    const body={message:nachricht,content:b64e(JSON.stringify(data,null,2)+"\n")};
+    if(sha)body.sha=sha;
+    const r=await fetch(API,{method:"PUT",headers:HDR,body:JSON.stringify(body)});
+    if(r.ok)return true;
+    if(r.status!==409&&r.status!==422)throw new Error(r.status);
+  }
+  throw new Error("konflikt");
 }
 async function laden(){
   if(!ONLINE)return;
-  try{const ids=await rpc("vergeben_liste");taken={};ids.forEach(x=>taken[typeof x==="string"?x:x.vergeben_liste]=true);hinweis("")}
+  try{const {data}=await lesen();taken={};Object.keys(data.vergeben||{}).forEach(id=>taken[id]=true);hinweis("")}
   catch(e){hinweis("Der Stand konnte gerade nicht geladen werden. Lade die Seite gleich nochmal neu.")}
   renderStats();render();
 }
 function hinweis(t){const el=document.getElementById("hinweis");if(el){el.textContent=t;el.hidden=!t}}
 async function markieren(id){
   if(!ONLINE){taken[id]=true;mine[id]="lokal";save();return}
-  const code=await rpc("vergeben",{p_id:id});
-  if(!code){hinweis("Schade, das hat gerade jemand anderes genommen.");return}
+  const code=crypto.randomUUID(), h=await hash(code);
+  const ok=await schreiben(d=>{d.vergeben=d.vergeben||{};if(d.vergeben[id])return false;d.vergeben[id]={h,am:new Date().toISOString()}},"Wunsch vergeben");
+  if(!ok){hinweis("Schade, das hat gerade jemand anderes genommen.");return}
   mine[id]=code;save();taken[id]=true;
 }
 async function freigeben(id){
   if(!ONLINE){delete taken[id];delete mine[id];save();return}
-  const ok=await rpc("freigeben",{p_id:id,p_code:mine[id]});
+  const h=await hash(mine[id]||"");
+  const ok=await schreiben(d=>{const e=(d.vergeben||{})[id];if(!e||e.h!==h)return false;delete d.vergeben[id]},"Wunsch wieder frei");
   if(ok){delete taken[id];delete mine[id];save()}
 }
+
 
 let cat="Alle", sort="list", hide=false, asking=null;
 const cats=["Alle",...[...new Set(ITEMS.map(i=>i.k))]];
