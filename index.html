@@ -26,6 +26,8 @@ a{color:inherit}
 
 .hero{padding:64px 0 48px;max-width:980px}
 .hero h1{font:500 clamp(40px,6vw,92px)/.95 var(--sans);letter-spacing:-.045em}
+.hero h1 .hallo{display:block;font-weight:800;letter-spacing:-.04em;margin-bottom:.32em}
+.hero h1 .smile{display:inline-block;margin-left:.22em;letter-spacing:.06em}
 .hero h1 em{font-style:normal;background:var(--lav);padding:0 .12em;border-radius:.18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hero p{font-size:18px;line-height:1.55;color:var(--ink-2);max-width:56ch;margin-top:28px}
 .hero p span{color:var(--ink-3)}
@@ -67,6 +69,7 @@ a{color:inherit}
 .info .sub{color:var(--ink-3);font-size:15px;margin-bottom:16px}
 .meta{font-size:15px;color:var(--ink-2);margin-bottom:16px}
 .meta b{color:var(--ink);font-weight:600}
+.meta .q{color:var(--ink-3)}
 .note{background:var(--field);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--ink-2);margin-bottom:16px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:end}
 .btn{font:600 13.5px/1 var(--sans);border:1px solid var(--ink);border-radius:999px;padding:12px 14px;background:none;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap;text-align:center;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
@@ -119,7 +122,7 @@ footer p{font-size:14px;color:var(--ink-3)}
 <div class="wrap">
 
   <section class="hero">
-    <h1>Hallöchen :)<br>Das hier <em>wünsch</em> ich mir.</h1>
+    <h1><span class="hallo">Hallöchen <span class="smile">:)</span></span>Das hier <em>wünsch</em> ich mir.</h1>
     <p>Such dir was aus und markier es mit „Ich schenk das“. Dann steht es für alle anderen als vergeben da. <span>Keine Sorge, ich gucke nicht nach, wer was nimmt.</span></p>
   </section>
 
@@ -144,45 +147,45 @@ footer p{font-size:14px;color:var(--ink-3)}
 
 <script>
 const ITEMS = [
- {n:"MadeIn Stainless Clad Saute Pan",s:"Bratpfanne",k:"Küche",st:"Made In",p:169,u:"https://madeincookware.com/products/stainless-steel-saute-pan/3-5-quart",i:"https://cdn.sanity.io/images/fr9flhkd/main/63499b7e510b1924dc95e62f1d24ed730bb98f70-1440x1440.jpg?q=75&w=1200"},
- {n:"LODGE – Deluxe Edition",s:"Gruppenspiel",k:"Brettspiel",st:"Pickpocket Games",p:100,u:"https://pickpocketgames.com/products/lodge?variant=48832798589168",i:"https://pickpocketgames.com/cdn/shop/files/Lodge-Retail1.png?v=1771352067",no:"Die Deluxe Edition wäre geil, evtl. mit Expansion. Ist ein mega süßes Gruppenspiel."},
- {n:"Gastroback Design Toaster Advanced 4S",s:"Toaster",k:"Küche",st:"Gastroback",p:80,u:"https://www.gastroback.de/produkte/tee-wasserkocher-fruehstueck/toaster/1736/design-toaster-advanced-4s",i:"https://www.gastroback.de/media/image/97/09/6d/42394_Design-Toaster-Advanced-4S_web-main.jpg",no:"Gerade im Angebot."},
- {n:"Solid Wiggles – Jelly Shots and Cakes",s:"Kochbuch über Jello Shots",k:"Buch",st:"Thalia",p:null,u:"https://www.thalia.de/shop/home/artikeldetails/A1076937404",i:"https://images.thalia.media/07/-/9c5d07a444d5499c9895be8dddd7e2c6/solid-wiggles-gebundene-ausgabe-jena-derman-englisch.jpeg",no:"Sagt mal Bescheid, sonst kaufe ich es mir selbst."},
- {n:"Discovery",s:"Daft Punk, Vinyl",k:"Platten",st:"HHV",p:30,u:"https://www.hhv.de/records/artikel/daft-punk-discovery-877251",i:"https://images-3.cdn.hhv.de/items/images/generated/1000x1000/00877/877251/2-daft-punk-discovery.webp"},
- {n:"VEARK Magnetschiene",s:"Für die Küche",k:"Küche",st:"VEARK",p:75,u:"https://veark.com/products/magnetic-module-rs-m40",i:"https://veark.com/cdn/shop/products/VEARK_M40_01_v1.jpg?v=1757341287",no:"Gerne 2–3, da sie zusammengeschlossen werden können."},
- {n:"FlightWall Mini",s:"Flugtracking-Display",k:"Möbel",st:"FlightWall",p:170,u:"https://theflightwall.com/products/flightwall-mini-flight-tracking-led-display",i:"https://theflightwall.com/cdn/shop/files/1-intro_1.webp?v=1780479572"},
- {n:"Dummy",s:"Portishead, Vinyl",k:"Platten",st:"Discogs",p:45,u:"https://www.discogs.com/release/9970807-Portishead-Dummy",i:"https://i.discogs.com/7pZqc8zCuWPGyHwr9btr-Jj3XB3uCojiorC-AQ32ItM/rs:fit/g:sm/q:40/h:300/w:300/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTk5NzA4/MDctMTcwNTUyOTE5/NC0zNDMxLmpwZWc.jpeg",no:"Egal welche Version, Hauptsache Vinyl."},
- {n:"Call Me By Your Name (Soundtrack)",s:"Vinyl",k:"Platten",st:"Discogs",p:65,u:"https://www.discogs.com/release/28254904-Various-Call-Me-By-Your-Name-Original-Motion-Picture-Soundtrack",i:"https://i.discogs.com/BQNbnBOBBb068c-rKdbhbQ03RgF5S5XrTqncO_jt3qI/rs:fit/g:sm/q:90/h:598/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI4MjU0/OTA0LTE2OTQ2Mzk0/ODEtNjcyMy5qcGVn.jpeg",no:"Am liebsten die Limited Edition, gebraucht."},
+ {n:"MadeIn Stainless Clad Saute Pan",s:"Bratpfanne",k:"Küche",st:"Made In",p:169,pd:"169 €",u:"https://madeincookware.com/products/stainless-steel-saute-pan/3-5-quart",i:"https://cdn.sanity.io/images/fr9flhkd/main/63499b7e510b1924dc95e62f1d24ed730bb98f70-1440x1440.jpg?q=75&w=1200"},
+ {n:"LODGE – Deluxe Edition",s:"Gruppenspiel",k:"Brettspiel",st:"Pickpocket Games",p:60,pd:"69,99 $",u:"https://pickpocketgames.com/products/lodge?variant=48832798589168",i:"https://pickpocketgames.com/cdn/shop/files/Lodge-Retail1.png?v=1771352067",no:"Die Deluxe Edition wäre geil, evtl. mit Expansion. Ist ein mega süßes Gruppenspiel."},
+ {n:"Gastroback Design Toaster Advanced 4S",s:"Toaster",k:"Küche",st:"Gastroback",p:74.99,pd:"74,99 €",u:"https://www.gastroback.de/produkte/tee-wasserkocher-fruehstueck/toaster/1736/design-toaster-advanced-4s",i:"https://www.gastroback.de/media/image/97/09/6d/42394_Design-Toaster-Advanced-4S_web-main.jpg",no:"Gerade im Angebot."},
+ {n:"Solid Wiggles – Jelly Shots and Cakes",s:"Kochbuch über Jello Shots",k:"Buch",st:"Thalia",p:22.99,pd:"22,99 €",u:"https://www.thalia.de/shop/home/artikeldetails/A1076937404",i:"https://images.thalia.media/07/-/9c5d07a444d5499c9895be8dddd7e2c6/solid-wiggles-gebundene-ausgabe-jena-derman-englisch.jpeg",no:"Sagt mal Bescheid, sonst kaufe ich es mir selbst."},
+ {n:"Discovery",s:"Daft Punk, Vinyl",k:"Platten",st:"HHV",p:29.99,pd:"29,99 €",u:"https://www.hhv.de/records/artikel/daft-punk-discovery-877251",i:"https://images-3.cdn.hhv.de/items/images/generated/1000x1000/00877/877251/2-daft-punk-discovery.webp"},
+ {n:"VEARK Magnetschiene",s:"Für die Küche",k:"Küche",st:"VEARK",p:75,pd:"75,00 €",u:"https://veark.com/products/magnetic-module-rs-m40",i:"https://veark.com/cdn/shop/products/VEARK_M40_01_v1.jpg?v=1757341287",no:"Gerne 2–3, da sie zusammengeschlossen werden können."},
+ {n:"FlightWall Mini",s:"Flugtracking-Display",k:"Möbel",st:"FlightWall",p:163.95,pd:"163,95 €",u:"https://theflightwall.com/products/flightwall-mini-flight-tracking-led-display",i:"https://theflightwall.com/cdn/shop/files/1-intro_1.webp?v=1780479572"},
+ {n:"Dummy",s:"Portishead, Vinyl",k:"Platten",st:"Discogs",p:44.9,pd:"ab 44,90 €",u:"https://www.discogs.com/release/9970807-Portishead-Dummy",i:"https://i.discogs.com/7pZqc8zCuWPGyHwr9btr-Jj3XB3uCojiorC-AQ32ItM/rs:fit/g:sm/q:40/h:300/w:300/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTk5NzA4/MDctMTcwNTUyOTE5/NC0zNDMxLmpwZWc.jpeg",no:"Egal welche Version, Hauptsache Vinyl."},
+ {n:"Call Me By Your Name (Soundtrack)",s:"Vinyl",k:"Platten",st:"Discogs",p:52,pd:"ab 60,00 $",u:"https://www.discogs.com/release/28254904-Various-Call-Me-By-Your-Name-Original-Motion-Picture-Soundtrack",i:"https://i.discogs.com/BQNbnBOBBb068c-rKdbhbQ03RgF5S5XrTqncO_jt3qI/rs:fit/g:sm/q:90/h:598/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI4MjU0/OTA0LTE2OTQ2Mzk0/ODEtNjcyMy5qcGVn.jpeg",no:"Am liebsten die Limited Edition, gebraucht."},
  {n:"Record Weight",s:"Plattengewicht",k:"Platten",st:"Amazon",p:22,u:"https://amzn.eu/d/j8SAoLS",i:"https://m.media-amazon.com/images/I/61b473LJGCL._AC_SX679_.jpg"},
- {n:"LORE Discovery Set",s:"Parfum",k:"Fashion",st:"LORE",p:25,u:"https://lore.world/products/lore-discovery-set?variant=46041957957795",i:"https://lore.world/cdn/shop/files/LORE-Discover-Set.png?v=1757898895",no:"Noch nicht in Europa verfügbar (Stand 25.11.)."},
+ {n:"LORE Discovery Set",s:"Parfum",k:"Fashion",st:"LORE",p:22,pd:"25 $",u:"https://lore.world/products/lore-discovery-set?variant=46041957957795",i:"https://lore.world/cdn/shop/files/LORE-Discover-Set.png?v=1757898895",no:"Noch nicht in Europa verfügbar (Stand 25.11.)."},
  {n:"Thing Thing",s:"Brettspiel",k:"Brettspiel",st:"Online",p:25,u:"https://boardgamegeek.com/boardgame/426162/thing-thing",i:"https://cf.geekdo-images.com/M-g9vR_WhiLjwhmrnwHC8w__opengraph/img/QJn_XD61gKLuyOke_TnmNRSlyhY=/0x269:1145x870/fit-in/1200x630/filters:strip_icc()/pic8554052.png"},
  {n:"Endeavor: Die Tiefsee",s:"Kennerspiel des Jahres 2025",k:"Brettspiel",st:"Online",p:65,u:"https://www.spiel-des-jahres.de/spiele/endeavor-die-tiefsee/",i:"https://www.spiel-des-jahres.de/wp-content/uploads/2025/05/or_vor.jpg"},
  {n:"Microplane Reibe",s:"Reibe",k:"Küche",st:"Amazon",p:18,u:"https://amzn.eu/d/9tF7DcN",i:"https://www.microplane-brandshop.com/media/0a/41/ca/1715845424/7359_-_Reibe-1.jpg"},
- {n:"MAC Chef Series 7 1/4\" Chef's Knife (HB-70)",s:"Messer",k:"Küche",st:"MAC Knife",p:75,u:"https://www.macknife.com/products/holiday-sale-2026-chef-series-7-1-4-chefs-knife-hb-70",i:"https://www.macknife.com/cdn/shop/files/HB-70_24cfd4c6-5577-4168-9e7d-344773d47e60_grande.jpg",no:"Das andere lieber, aber das hier auch."},
+ {n:"MAC Chef Series 7 1/4\" Chef's Knife (HB-70)",s:"Messer",k:"Küche",st:"MAC Knife",p:52,pd:"60 $ statt 85 $",u:"https://www.macknife.com/products/holiday-sale-2026-chef-series-7-1-4-chefs-knife-hb-70",i:"https://www.macknife.com/cdn/shop/files/HB-70_24cfd4c6-5577-4168-9e7d-344773d47e60_grande.jpg",no:"Das andere lieber, aber das hier auch."},
  {n:"Schleifstein",s:"Messerpflege",k:"Küche",st:"Amazon",p:25,u:"https://amzn.eu/d/2ya2tNv",i:"https://m.media-amazon.com/images/I/71+JNJS2gSL._AC_SL1500_.jpg",no:"Der von Papa ist alt, dreckig und Ecken sind rausgebrochen."},
- {n:"Tatung Rice Cooker TAC-11TN (TT04)",s:"Reiskocher",k:"Küche",st:"Tatung",p:260,u:"https://tweu.eu/TT04-2",i:"https://tweu.eu/image/cache/catalog/tt/TT04-600x315w.jpg"},
- {n:"Habitat Albers Steel Bett, Kingsize",s:"Bett",k:"Möbel",st:"Habitat",p:320,u:"https://www.habitat.co.uk/product/7411166",i:"https://media.4rgos.it/s/Argos/7411166_R_SET?$Main768$&w=620&h=620"},
- {n:"Aarke Edelstahl-Flasche",s:"Für den Wassersprudler",k:"Küche",st:"Aarke",p:45,u:"https://aarke.com/de-de/products/steel-bottle-carbonator-3?variant=48592530768149",i:"https://aarke.com/cdn/shop/files/Aarke_ecom_steel_bottles_c3_big.png?v=1760525848",no:"Gerne 2, aber 1 reicht."},
+ {n:"Tatung Rice Cooker TAC-11TN (TT04)",s:"Reiskocher",k:"Küche",st:"Tatung",p:269,pd:"269,00 €",u:"https://tweu.eu/TT04-2",i:"https://tweu.eu/image/cache/catalog/tt/TT04-600x315w.jpg"},
+ {n:"Habitat Albers Steel Bett, Kingsize",s:"Bett",k:"Möbel",st:"Habitat",p:375,pd:"320,00 £",u:"https://www.habitat.co.uk/product/7411166",i:"https://media.4rgos.it/s/Argos/7411166_R_SET?$Main768$&w=620&h=620"},
+ {n:"Aarke Edelstahl-Flasche",s:"Für den Wassersprudler",k:"Küche",st:"Aarke",p:45,pd:"45,00 €",u:"https://aarke.com/de-de/products/steel-bottle-carbonator-3?variant=48592530768149",i:"https://aarke.com/cdn/shop/files/Aarke_ecom_steel_bottles_c3_big.png?v=1760525848",no:"Gerne 2, aber 1 reicht."},
  {n:"Bürstenaufsatz für die Steam Wand",s:"Für die Siebträgermaschine",k:"Küche",st:"Amazon",p:27,u:"https://amzn.eu/d/03kqoYp2",i:"https://m.media-amazon.com/images/I/71RJTJYdNlL._AC_SL1500_.jpg",no:"Gibt's auch von anderen Händlern, es geht ums Prinzip."},
- {n:"Fee Foam",s:"Fee Brothers, Eiweißersatz für Drinks",k:"Küche",st:"Barstuff",p:13,u:"https://www.barstuff.de/eiweissersatz-fee-foam-fee-brothers-150ml.html",i:"https://barstuff.media-optimizer.hubble-cdn.io/media/03/a4/94/1769457317/7929-fee-foam-fee-brothers-2025_27845_800x800.jpg",no:"Gibt's bei verschiedenen Anbietern, bei Amazon am teuersten."},
+ {n:"Fee Foam",s:"Fee Brothers, Eiweißersatz für Drinks",k:"Küche",st:"Barstuff",p:11.49,pd:"11,49 €",u:"https://www.barstuff.de/eiweissersatz-fee-foam-fee-brothers-150ml.html",i:"https://barstuff.media-optimizer.hubble-cdn.io/media/03/a4/94/1769457317/7929-fee-foam-fee-brothers-2025_27845_800x800.jpg",no:"Gibt's bei verschiedenen Anbietern, bei Amazon am teuersten."},
  {n:"The Unraveling of the Bathroom Experience",s:"Kunstdruck, Mya Vincent",k:"Kunst",st:"Mya Vincent",p:null,u:"https://myavincentfineart.com/prints/p/backordermartini-zd88j-8p9j3-zsk24",v:1},
  {n:"Le Labo Discovery Set",s:"Parfum",k:"Fashion",st:"Le Labo",p:44,u:"https://www.lelabofragrances.eu/de/de/discovery-sets/classic-collection/discovery-set/5-4ml",i:"https://lelaboeu-java.s3.amazonaws.com/images/skus/J42G01R000__PRODUCT_01--IMG_1200--DISCOVERYSET-1073199179.jpg"},
- {n:"Toskovat Sample Set",s:"Parfum",k:"Fashion",st:"Toskovat",p:215,u:"https://toskovat.com/products/18-sample-discovery-set-with-50-off-on-upgrading-to-a-bottle",i:"https://toskovat.com/cdn/shop/files/IMG_3814-Edit-scaled.jpg?v=1737123953",no:"Evtl. nicht in DE verfügbar, müsste man schauen."},
- {n:"LEGO Concorde (10318)",s:"Bauset",k:"Spielzeug",st:"LEGO",p:199,u:"https://www.lego.com/de-de/product/concorde-10318",i:"https://www.lego.com/cdn/cs/set/assets/bltdc7097183ba14c89/10318.png"},
+ {n:"Toskovat Sample Set",s:"Parfum",k:"Fashion",st:"Toskovat",p:215,pd:"215,00 €",u:"https://toskovat.com/products/18-sample-discovery-set-with-50-off-on-upgrading-to-a-bottle",i:"https://toskovat.com/cdn/shop/files/IMG_3814-Edit-scaled.jpg?v=1737123953",no:"Evtl. nicht in DE verfügbar, müsste man schauen."},
+ {n:"LEGO Concorde (10318)",s:"Bauset",k:"Spielzeug",st:"LEGO",p:199.99,pd:"199,99 €",u:"https://www.lego.com/de-de/product/concorde-10318",i:"https://www.lego.com/cdn/cs/set/assets/bltdc7097183ba14c89/10318.png"},
  {n:"DISC Style",s:"Ian Anderson",k:"Buch",st:"Amazon",p:25,u:"https://amzn.eu/d/ie3UzLg",i:"https://pictures.abebooks.com/isbn/9783283003692-de.jpg"},
  {n:"Martini Cat",s:"Gemälde-Print, Mya Vincent",k:"Kunst",st:"Mya Vincent",p:null,u:"https://myavincentfineart.com/prints/p/backordermartini",v:1},
- {n:"Orientalism",s:"Edward W. Said",k:"Buch",st:"Amazon",p:9,u:"https://amzn.eu/d/4rAgrSL",i:"https://images.thalia.media/03/-/1655b4cc50e548648a5be277264ca929/orientalism-taschenbuch-edward-w-said-englisch.jpeg"},
- {n:"Caps Lock",s:"Ruben Pater",k:"Buch",st:"Amazon",p:23,u:"https://amzn.eu/d/2QjEsZt",i:"https://images.thalia.media/03/-/d7a002bcd71545b6b96a52bf567bb529/caps-lock-how-capitalism-took-hold-of-graphic-design-and-how-to-escape-from-it-taschenbuch-ruben-pater-englisch.jpeg"},
- {n:"Glossary of Undisciplined Design",s:"Anja Kaiser",k:"Buch",st:"Amazon",p:24,u:"https://amzn.eu/d/0RQJlGK",i:"https://images.thalia.media/03/-/ff0a72972f53490e8b7dd2a636b158de/glossary-of-undisciplined-design-paperback-englisch.jpeg"},
- {n:"One Day, Everyone Will Have Always Been Against This",s:"Omar El Akkad",k:"Buch",st:"Amazon",p:17,u:"https://amzn.eu/d/eaLcR38",i:"https://images.thalia.media/03/-/cc6ab95e06414c26b003d0243c7fa3a0/one-day-everyone-will-have-always-been-against-this-taschenbuch-omar-el-akkad-englisch.jpeg"},
- {n:"So wenig Design wie möglich",s:"Dieter Rams",k:"Buch",st:"Amazon",p:75,u:"https://amzn.eu/d/6k4j4jo",i:"https://images.thalia.media/03/-/ff0a2c83535f497eb629d09232bc903e/dieter-rams-so-wenig-design-wie-moeglich-gebundene-ausgabe-dieter-rams.jpeg"},
- {n:"Straight Jacket",s:"Matthew Todd",k:"Buch",st:"Amazon",p:14,u:"https://amzn.eu/d/6718v56",i:"https://images.thalia.media/03/-/4a533d3255b54053884b264fa34cab96/todd-m-straight-jacket.jpeg"},
- {n:"Die feinen Unterschiede",s:"Pierre Bourdieu",k:"Buch",st:"Amazon",p:28,u:"https://amzn.eu/d/8u7eZWm",i:"https://images.thalia.media/03/-/15486d90257c4011a30355fc6f5db598/die-feinen-unterschiede-taschenbuch-pierre-bourdieu.jpeg"},
- {n:"The Velvet Rage",s:"Alan Downs PhD",k:"Buch",st:"Amazon",p:14,u:"https://amzn.eu/d/cjYMMpr",i:"https://images.thalia.media/03/-/85eca897b432469f89596ebf2266c44a/the-velvet-rage-taschenbuch-alan-downs-englisch.jpeg"},
- {n:"Gender (Look Again, Vol. 4)",s:"Travis Alabanza",k:"Buch",st:"Amazon",p:13,u:"https://amzn.eu/d/3rzOGnZ",i:"https://images.thalia.media/03/-/d99d45060b1a4a8ead959f8af1a1f4a1/gender-taschenbuch-travis-alabanza-englisch.jpeg"},
- {n:"Upgrade Available",s:"Julia Christensen",k:"Buch",st:"Amazon",p:25,u:"https://amzn.eu/d/irxQMku",i:"https://images.thalia.media/03/-/ef84ae35613244d08d2ad7d8681f41ff/upgrade-available-taschenbuch-julia-christensen-englisch.jpeg"},
- {n:"What Design Can't Do",s:"Silvio Lorusso",k:"Buch",st:"Amazon",p:22,u:"https://amzn.eu/d/f8qqYOo",i:"https://images.thalia.media/03/-/6fd7e984ad7348b7bb362b8c1d725bb1/what-design-can-t-do-taschenbuch-silvio-lorusso-englisch.jpeg"},
- {n:"Buster + Punch Take-Out Lampe",s:"Tischleuchte",k:"Möbel",st:"Buster + Punch",p:280,u:"https://uk.busterandpunch.com/products/takeout-portable-table-light?variant=50574952497437",i:"https://uk.busterandpunch.com/cdn/shop/files/bp_takeout_brass_ust-054282_a1_on_web_bc14ea1a-8b12-4720-99e3-d65c517d866a.jpg?v=1786013339&width=1200",no:"In Stahl."}
+ {n:"Orientalism",s:"Edward W. Said",k:"Buch",st:"Amazon",p:15.99,pd:"15,99 €",q:"Thalia",u:"https://amzn.eu/d/4rAgrSL",i:"https://images.thalia.media/03/-/1655b4cc50e548648a5be277264ca929/orientalism-taschenbuch-edward-w-said-englisch.jpeg"},
+ {n:"Caps Lock",s:"Ruben Pater",k:"Buch",st:"Amazon",p:25.99,pd:"25,99 €",q:"Thalia",u:"https://amzn.eu/d/2QjEsZt",i:"https://images.thalia.media/03/-/d7a002bcd71545b6b96a52bf567bb529/caps-lock-how-capitalism-took-hold-of-graphic-design-and-how-to-escape-from-it-taschenbuch-ruben-pater-englisch.jpeg"},
+ {n:"Glossary of Undisciplined Design",s:"Anja Kaiser",k:"Buch",st:"Amazon",p:24,pd:"24,00 €",q:"Thalia",u:"https://amzn.eu/d/0RQJlGK",i:"https://images.thalia.media/03/-/ff0a72972f53490e8b7dd2a636b158de/glossary-of-undisciplined-design-paperback-englisch.jpeg"},
+ {n:"One Day, Everyone Will Have Always Been Against This",s:"Omar El Akkad",k:"Buch",st:"Amazon",p:14.99,pd:"14,99 €",q:"Thalia",u:"https://amzn.eu/d/eaLcR38",i:"https://images.thalia.media/03/-/cc6ab95e06414c26b003d0243c7fa3a0/one-day-everyone-will-have-always-been-against-this-taschenbuch-omar-el-akkad-englisch.jpeg"},
+ {n:"So wenig Design wie möglich",s:"Dieter Rams",k:"Buch",st:"Amazon",p:79.95,pd:"79,95 €",q:"Thalia",u:"https://amzn.eu/d/6k4j4jo",i:"https://images.thalia.media/03/-/ff0a2c83535f497eb629d09232bc903e/dieter-rams-so-wenig-design-wie-moeglich-gebundene-ausgabe-dieter-rams.jpeg"},
+ {n:"Straight Jacket",s:"Matthew Todd",k:"Buch",st:"Amazon",p:5.51,pd:"5,51 €",q:"Thalia",u:"https://amzn.eu/d/6718v56",i:"https://images.thalia.media/03/-/4a533d3255b54053884b264fa34cab96/todd-m-straight-jacket.jpeg"},
+ {n:"Die feinen Unterschiede",s:"Pierre Bourdieu",k:"Buch",st:"Amazon",p:28,pd:"28,00 €",q:"Thalia",u:"https://amzn.eu/d/8u7eZWm",i:"https://images.thalia.media/03/-/15486d90257c4011a30355fc6f5db598/die-feinen-unterschiede-taschenbuch-pierre-bourdieu.jpeg"},
+ {n:"The Velvet Rage",s:"Alan Downs PhD",k:"Buch",st:"Amazon",p:18.99,pd:"18,99 €",q:"Thalia",u:"https://amzn.eu/d/cjYMMpr",i:"https://images.thalia.media/03/-/85eca897b432469f89596ebf2266c44a/the-velvet-rage-taschenbuch-alan-downs-englisch.jpeg"},
+ {n:"Gender (Look Again, Vol. 4)",s:"Travis Alabanza",k:"Buch",st:"Amazon",p:15.99,pd:"15,99 €",q:"Thalia",u:"https://amzn.eu/d/3rzOGnZ",i:"https://images.thalia.media/03/-/d99d45060b1a4a8ead959f8af1a1f4a1/gender-taschenbuch-travis-alabanza-englisch.jpeg"},
+ {n:"Upgrade Available",s:"Julia Christensen",k:"Buch",st:"Amazon",p:29.99,pd:"29,99 €",q:"Thalia",u:"https://amzn.eu/d/irxQMku",i:"https://images.thalia.media/03/-/ef84ae35613244d08d2ad7d8681f41ff/upgrade-available-taschenbuch-julia-christensen-englisch.jpeg"},
+ {n:"What Design Can't Do",s:"Silvio Lorusso",k:"Buch",st:"Amazon",p:25.99,pd:"25,99 €",q:"Thalia",u:"https://amzn.eu/d/f8qqYOo",i:"https://images.thalia.media/03/-/6fd7e984ad7348b7bb362b8c1d725bb1/what-design-can-t-do-taschenbuch-silvio-lorusso-englisch.jpeg"},
+ {n:"Buster + Punch Take-Out Lampe",s:"Tischleuchte",k:"Möbel",st:"Buster + Punch",p:350,pd:"299,00 £",u:"https://uk.busterandpunch.com/products/takeout-portable-table-light?variant=50574952497437",i:"https://uk.busterandpunch.com/cdn/shop/files/bp_takeout_brass_ust-054282_a1_on_web_bc14ea1a-8b12-4720-99e3-d65c517d866a.jpg?v=1786013339&width=1200",no:"In Stahl."}
 ];
 const slug=n=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
 ITEMS.forEach((it,i)=>{it.id=slug(it.n);it.o=i;if(it.i)it.img=".bilder/"+it.id+".jpg"});
@@ -289,7 +292,7 @@ function render(){
       <div class="info">
         <h3>${esc(it.n)}</h3>
         <div class="sub">${esc(it.s)}</div>
-        <p class="meta"><b>${it.v?"Gerade vergriffen":it.p!=null?"ca. "+fmt(it.p):"Preis im Shop"}</b> · ${esc(it.st)}</p>
+        <p class="meta"><b>${it.v?"Gerade vergriffen":it.pd?esc(it.pd):it.p!=null?"ca. "+fmt(it.p):"Preis im Shop"}</b>${it.q?` <span class="q">bei ${esc(it.q)}</span>`:""} · ${esc(it.st)}</p>
         ${it.no?`<div class="note">${esc(it.no)}</div>`:""}
       </div>
       <div class="actions">
