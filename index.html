@@ -182,15 +182,25 @@ ITEMS.forEach((it,i)=>{it.id=slug(it.n);it.o=i;if(it.i)it.img=".bilder/"+it.id+"
 const GH_OWNER="UschiMarcel";
 const GH_REPO="grundkurs-daten";
 const GH_PATH="wunschliste/vergeben.json";
-const GH_TOKEN="";
-const ONLINE=!!GH_TOKEN;
+// Token verschlüsselt (AES-GCM, Schlüssel per PBKDF2 aus dem Passwort). Wird beim Laden entschlüsselt.
+const GH_TOKEN_ENC={s:"GvnlyPSY3ArFSEySH0QBfw==",i:"uOJCNGfYnX5ygkfN",c:"dTuiHo1fRln0JLneUAAJZ34/iFGiEkvCK9tx/u7fTllu1QskGU8PbhI44/QEXsY/yyQdEPriTPXGYR83d/Njof9mNaUrQELm2x989il2aNs4TuM2y7FRMCitPDWNeUJGQWNBVLAYDIwnHbMiKA=="};
+const GH_PASS="marcel";
+let GH_TOKEN="";
+const ONLINE=!!(GH_TOKEN_ENC&&GH_TOKEN_ENC.c);
+async function tokenEntschluesseln(){
+  const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(GH_PASS),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(GH_TOKEN_ENC.s),iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  GH_TOKEN=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b(GH_TOKEN_ENC.i)},key,b(GH_TOKEN_ENC.c)));
+  HDR.Authorization="Bearer "+GH_TOKEN;
+}
 const KEY="wunschliste-marcel-meine";   // Codes der Wünsche, die in diesem Browser markiert wurden
 let taken={}, mine={}, busy=false;
 try{mine=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){mine={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}}
 if(!ONLINE)Object.keys(mine).forEach(id=>taken[id]=true);
 const API="https://api.github.com/repos/"+GH_OWNER+"/"+GH_REPO+"/contents/"+GH_PATH;
-const HDR={"Authorization":"Bearer "+GH_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+const HDR={"Authorization":"","Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
 const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
 async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -216,7 +226,7 @@ async function schreiben(aendern,nachricht){
 }
 async function laden(){
   if(!ONLINE)return;
-  try{const {data}=await lesen();taken={};Object.keys(data.vergeben||{}).forEach(id=>taken[id]=true);hinweis("")}
+  try{if(!GH_TOKEN)await tokenEntschluesseln();const {data}=await lesen();taken={};Object.keys(data.vergeben||{}).forEach(id=>taken[id]=true);hinweis("")}
   catch(e){hinweis("Der Stand konnte gerade nicht geladen werden. Lade die Seite gleich nochmal neu.")}
   renderStats();render();
 }
