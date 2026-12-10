@@ -46,6 +46,35 @@ a{color:inherit}
 
 .stats{padding:0 0 18px;border-bottom:1px solid var(--ink);font-size:15px;color:var(--ink-2)}
 .stats b{color:var(--ink);font-weight:600}
+.adm-link{background:none;border:0;padding:0;margin-top:10px;font:13px var(--sans);color:var(--ink-3);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.login > div{margin-top:12px;max-width:420px}
+.login label,.dlg label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:10px}
+.login-row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.login input,.dlg input,.dlg textarea,.dlg select,.adm select,.adm input{font:15px var(--sans);color:var(--ink);background:var(--field);border:1px solid var(--ink);border-radius:12px;padding:9px 12px;min-height:40px}
+.login input{flex:1;min-width:160px}
+.dlg input,.dlg textarea,.dlg select{display:block;width:100%;margin-top:4px}
+.fehler{color:var(--err,#8A1500);font-size:14px;margin:4px 0 10px}
+.btn.mini{min-height:36px;padding:8px 12px;font-size:13px}
+.admbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--lav);border:1px solid var(--ink);border-radius:16px;padding:10px 12px;margin:16px 0 0;font-size:14px}
+.admbar[hidden]{display:none}
+.admbar-btns{display:flex;gap:6px;flex-wrap:wrap}
+.admbar .btn.primary{background:var(--ink);color:var(--paper)}
+.admbar .btn{background:var(--paper)}
+.adm{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;background:var(--field);border-radius:14px;padding:10px}
+.adm-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.adm-platz{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
+.adm input[type=number]{width:72px;min-height:36px;padding:6px 8px}
+.adm select{min-height:36px;padding:6px 8px}
+body.admin .bar{display:none}
+body.admin .item.taken .media img,body.admin .item.taken .ph{opacity:.55}
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(21,20,18,.35);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+.dlg[hidden]{display:none}
+.dlg-box{background:var(--paper);border:1px solid var(--ink);border-radius:20px;padding:18px;width:100%;max-width:520px}
+.dlg-kopf{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:17px}
+.dlg .zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg .btn.primary{width:100%;margin-top:6px}
+body.dlg-offen{overflow:hidden}
 .hinweis{margin:16px 0 0;background:var(--field);border-radius:14px;padding:12px 16px;font-size:15px}
 
 .list{display:grid;grid-template-columns:1fr 1fr}
@@ -137,12 +166,39 @@ footer p{font-size:14px;color:var(--ink-3)}
   <div class="stats" id="stats"></div>
   <p class="hinweis" id="hinweis" hidden></p>
   <div class="where" id="where" aria-live="polite"></div>
+  <div class="admbar" id="admbar" hidden>
+    <span><b>Admin</b> · <span id="adm-status"></span></span>
+    <div class="admbar-btns"><button class="btn mini" id="adm-neu">Neuer Eintrag</button><button class="btn mini primary" id="adm-save">Speichern</button><button class="btn mini" id="adm-ende">Beenden</button></div>
+  </div>
 
   <div class="list" id="list"></div>
 
   <footer>
     <p>Danke, dass du an mich denkst &lt;3</p>
+    <button class="adm-link" id="adm-open">Admin</button>
+    <form class="login" id="login-form"><div id="login" hidden>
+      <label for="pw">Admin-Passwort</label>
+      <div class="login-row"><input type="password" id="pw" autocomplete="current-password"><button class="btn mini primary">Anmelden</button><button type="button" class="btn mini" id="login-zu">Abbrechen</button></div>
+      <p class="fehler" id="pw-fehler" hidden>Das Passwort stimmt nicht.</p>
+    </div></form>
   </footer>
+<div class="dlg" id="dlg" hidden>
+  <form class="dlg-box" id="form" novalidate>
+    <div class="dlg-kopf"><strong id="form-titel">Neuer Eintrag</strong><button type="button" class="btn mini" id="dlg-zu">Schließen</button></div>
+    <label>Name<input name="n" required></label>
+    <label>Untertitel<input name="s" placeholder="z. B. Bratpfanne"></label>
+    <div class="zwei"><label>Kategorie<input name="k" list="kat-liste"></label><label>Shop<input name="st"></label></div>
+    <div class="zwei"><label>Preis<input name="pd" placeholder="z. B. 59,99 €"></label><label>Platz<input name="platz" type="number" min="1" inputmode="numeric"></label></div>
+    <label>Link zum Produkt<input name="u" type="url" placeholder="https://…"></label>
+    <label>Bild-Adresse<input name="img" placeholder="https://… (lange drücken → Bildadresse kopieren)"></label>
+    <label>Notiz<textarea name="no" rows="2"></textarea></label>
+    <label>Status<select name="status"><option value="ok">Verfügbar</option><option value="vergriffen">Vergriffen</option><option value="offline">Offline</option></select></label>
+    <p class="fehler" id="form-fehler" hidden></p>
+    <button class="btn primary">Übernehmen</button>
+    <p class="q">Übernommen wird erst mit „Speichern“ oben in der Admin-Leiste für alle sichtbar.</p>
+  </form>
+</div>
+<datalist id="kat-liste"></datalist>
 </div>
 
 <script>
@@ -188,15 +244,17 @@ const ITEMS = [
  {n:"What Design Can't Do",s:"Silvio Lorusso",k:"Buch",st:"Amazon",p:25.99,pd:"25,99 €",q:"Thalia",u:"https://amzn.eu/d/f8qqYOo",i:"https://images.thalia.media/03/-/6fd7e984ad7348b7bb362b8c1d725bb1/what-design-can-t-do-taschenbuch-silvio-lorusso-englisch.jpeg"},
  {n:"Buster + Punch Take-Out Lampe",s:"Tischleuchte",k:"Möbel",st:"Buster + Punch",p:350,pd:"299,00 £",u:"https://uk.busterandpunch.com/products/takeout-portable-table-light?variant=50574952497437",i:"https://uk.busterandpunch.com/cdn/shop/files/bp_takeout_brass_ust-054282_a1_on_web_bc14ea1a-8b12-4720-99e3-d65c517d866a.jpg?v=1786013339&width=1200",no:"In Stahl."}
 ];
-const slug=n=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
-ITEMS.forEach((it,i)=>{it.id=slug(it.n);it.o=i;if(it.i)it.img=".bilder/"+it.id+".jpg"});
+const slug=n=>n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+// Startliste (wird durch wunschliste/liste.json aus dem Daten-Repo ersetzt, sobald die existiert)
+let ALL=ITEMS.map(it=>({id:slug(it.n),n:it.n,s:it.s||"",k:it.k||"",st:it.st||"",p:it.p??null,pd:it.pd||"",q:it.q||"",u:it.u||"",
+  img:it.i?".bilder/"+slug(it.n)+".jpg":"",no:it.no||"",status:it.v?"vergriffen":"ok"}));
+let LISTE=[]; // was gerade angezeigt wird
 
-// Vergeben-Status: im Browser gespeichert (Testversion, nicht geteilt)
-// Speicher: eine JSON-Datei in einem GitHub-Repo. Token = fein eingestellter Token, nur für dieses eine Repo,
-// nur „Contents: Read and write“. Leer = Testmodus nur in diesem Browser.
+// Speicher: JSON-Dateien im GitHub-Repo grundkurs-daten. Token = fein eingestellter Token, nur für dieses eine Repo.
 const GH_OWNER="UschiMarcel";
 const GH_REPO="grundkurs-daten";
-const GH_PATH="wunschliste/vergeben.json";
+const PFAD_VERGEBEN="wunschliste/vergeben.json";
+const PFAD_LISTE="wunschliste/liste.json";
 // Token verschlüsselt (AES-GCM, Schlüssel per PBKDF2 aus dem Passwort). Wird beim Laden entschlüsselt.
 const GH_TOKEN_ENC={s:"GvnlyPSY3ArFSEySH0QBfw==",i:"uOJCNGfYnX5ygkfN",c:"dTuiHo1fRln0JLneUAAJZ34/iFGiEkvCK9tx/u7fTllu1QskGU8PbhI44/QEXsY/yyQdEPriTPXGYR83d/Njof9mNaUrQELm2x989il2aNs4TuM2y7FRMCitPDWNeUJGQWNBVLAYDIwnHbMiKA=="};
 const GH_PASS="marcel";
@@ -209,107 +267,221 @@ async function tokenEntschluesseln(){
   GH_TOKEN=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b(GH_TOKEN_ENC.i)},key,b(GH_TOKEN_ENC.c)));
   HDR.Authorization="Bearer "+GH_TOKEN;
 }
+// Admin-Passwort, nur als Prüfsumme (SHA-256)
+const ADMIN_HASH="cf9f59045898bcfc3bc8d1e891248909ce22d4b082a94d4bd108bb1b3de6086f";
 const KEY="wunschliste-marcel-meine";   // Codes der Wünsche, die in diesem Browser markiert wurden
-let taken={}, mine={}, busy=false;
+let taken={}, mine={}, busy=false, admin=false, dirty=false, bearbeite=null, loeschFrage=null;
 try{mine=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){mine={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}}
 if(!ONLINE)Object.keys(mine).forEach(id=>taken[id]=true);
-const API="https://api.github.com/repos/"+GH_OWNER+"/"+GH_REPO+"/contents/"+GH_PATH;
+const API=p=>"https://api.github.com/repos/"+GH_OWNER+"/"+GH_REPO+"/contents/"+p;
 const HDR={"Authorization":"","Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
 const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
 async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-async function lesen(){
-  const r=await fetch(API+"?t="+Date.now(),{headers:HDR,cache:"no-store"});
-  if(r.status===404)return {sha:null,data:{vergeben:{}}};
+async function lesen(pfad,leer){
+  if(!GH_TOKEN)await tokenEntschluesseln();
+  const r=await fetch(API(pfad)+"?t="+Date.now(),{headers:HDR,cache:"no-store"});
+  if(r.status===404)return {sha:null,data:leer};
   if(!r.ok)throw new Error(r.status);
   const j=await r.json();
   return {sha:j.sha,data:JSON.parse(b64d(j.content))};
 }
-async function schreiben(aendern,nachricht){
+async function schreiben(pfad,leer,aendern,nachricht){
   for(let versuch=0;versuch<3;versuch++){
-    const {sha,data}=await lesen();
+    const {sha,data}=await lesen(pfad,leer);
     const ergebnis=await aendern(data);
     if(ergebnis===false)return false;
     const body={message:nachricht,content:b64e(JSON.stringify(data,null,2)+"\n")};
     if(sha)body.sha=sha;
-    const r=await fetch(API,{method:"PUT",headers:HDR,body:JSON.stringify(body)});
+    const r=await fetch(API(pfad),{method:"PUT",headers:HDR,body:JSON.stringify(body)});
     if(r.ok)return true;
     if(r.status!==409&&r.status!==422)throw new Error(r.status);
   }
   throw new Error("konflikt");
 }
-async function laden(){
-  if(!ONLINE)return;
-  try{if(!GH_TOKEN)await tokenEntschluesseln();const {data}=await lesen();taken={};Object.keys(data.vergeben||{}).forEach(id=>taken[id]=true);hinweis("")}
+async function laden(mitListe){
+  if(!ONLINE){aufbereiten();all();return}
+  try{
+    if(mitListe&&!dirty){const {data}=await lesen(PFAD_LISTE,null);if(data&&Array.isArray(data.items))ALL=data.items}
+    const {data}=await lesen(PFAD_VERGEBEN,{vergeben:{}});taken={};Object.keys(data.vergeben||{}).forEach(id=>taken[id]=true);hinweis("")}
   catch(e){hinweis("Der Stand konnte gerade nicht geladen werden. Lade die Seite gleich nochmal neu.")}
-  renderStats();render();
+  aufbereiten();all();
 }
 function hinweis(t){const el=document.getElementById("hinweis");if(el){el.textContent=t;el.hidden=!t}}
 async function markieren(id){
   if(!ONLINE){taken[id]=true;mine[id]="lokal";save();return}
   const code=crypto.randomUUID(), h=await hash(code);
-  const ok=await schreiben(d=>{d.vergeben=d.vergeben||{};if(d.vergeben[id])return false;d.vergeben[id]={h,am:new Date().toISOString()}},"Wunsch vergeben");
+  const ok=await schreiben(PFAD_VERGEBEN,{vergeben:{}},d=>{d.vergeben=d.vergeben||{};if(d.vergeben[id])return false;d.vergeben[id]={h,am:new Date().toISOString()}},"Wunsch vergeben");
   if(!ok){hinweis("Schade, das hat gerade jemand anderes genommen.");return}
   mine[id]=code;save();taken[id]=true;
 }
 async function freigeben(id){
   if(!ONLINE){delete taken[id];delete mine[id];save();return}
   const h=await hash(mine[id]||"");
-  const ok=await schreiben(d=>{const e=(d.vergeben||{})[id];if(!e||e.h!==h)return false;delete d.vergeben[id]},"Wunsch wieder frei");
+  const ok=await schreiben(PFAD_VERGEBEN,{vergeben:{}},d=>{const e=(d.vergeben||{})[id];if(!e||e.h!==h)return false;delete d.vergeben[id]},"Wunsch wieder frei");
   if(ok){delete taken[id];delete mine[id];save()}
 }
 
+// Platz = Position unter den sichtbaren (nicht offline) Wünschen
+function aufbereiten(){
+  let platz=0;
+  ALL.forEach(it=>{it.v=it.status==="vergriffen";it.o=it.status==="offline"?null:platz++});
+  LISTE=admin?ALL:ALL.filter(it=>it.status!=="offline");
+}
 
 let cat="Alle", sort="list", hide=false, asking=null;
-const cats=["Alle",...[...new Set(ITEMS.map(i=>i.k))]];
 const fmt=n=>n.toLocaleString("de-DE")+" €";
-const pad=n=>String(n).padStart(2,"0");
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function renderFilters(){
+  const cats=["Alle",...new Set(LISTE.map(i=>i.k).filter(Boolean))];
+  if(!cats.includes(cat))cat="Alle";
   document.getElementById("filters").innerHTML=cats.map(c=>{
-    const n=c==="Alle"?ITEMS.length:ITEMS.filter(i=>i.k===c).length;
-    return `<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${c}<small>${n}</small></button>`}).join("");
+    const n=c==="Alle"?LISTE.length:LISTE.filter(i=>i.k===c).length;
+    return `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}<small>${n}</small></button>`}).join("");
+  document.getElementById("kat-liste").innerHTML=cats.slice(1).map(c=>`<option value="${esc(c)}">`).join("");
 }
 function renderStats(){
-  const open=ITEMS.filter(i=>!taken[i.id]&&!i.v);
+  const sichtbar=ALL.filter(i=>i.status!=="offline");
+  const open=sichtbar.filter(i=>!taken[i.id]&&!i.v);
   document.getElementById("stats").innerHTML=
-   `<b>${open.length}</b> von ${ITEMS.length} Wünschen sind noch frei.`;
+   `<b>${open.length}</b> von ${sichtbar.length} Wünschen sind noch frei.`+(admin?` <span class="q">· ${ALL.length-sichtbar.length} offline</span>`:"");
+}
+function adminZeile(it){
+  const idx=ALL.indexOf(it);
+  return `<div class="adm">
+    <div class="adm-row">
+      <button class="btn mini" data-hoch ${idx===0?"disabled":""} aria-label="Einen Platz nach oben">↑</button>
+      <button class="btn mini" data-runter ${idx===ALL.length-1?"disabled":""} aria-label="Einen Platz nach unten">↓</button>
+      <label class="adm-platz">Position <input type="number" min="1" max="${ALL.length}" value="${idx+1}" data-pos inputmode="numeric"></label>
+      <select data-status aria-label="Status">
+        <option value="ok" ${it.status==="ok"?"selected":""}>Verfügbar</option>
+        <option value="vergriffen" ${it.status==="vergriffen"?"selected":""}>Vergriffen</option>
+        <option value="offline" ${it.status==="offline"?"selected":""}>Offline</option>
+      </select>
+    </div>
+    <div class="adm-row">
+      <button class="btn mini" data-edit>Bearbeiten</button>
+      ${taken[it.id]?`<button class="btn mini" data-reset>${loeschFrage===it.id?"Wirklich zurücksetzen?":"Vergabe zurücksetzen"}</button>`:""}
+    </div>
+  </div>`;
 }
 function render(){
-  let list=ITEMS.filter(i=>cat==="Alle"||i.k===cat).filter(i=>!(hide&&(taken[i.id]||i.v)));
-  const preis=(a,b,r)=>(a.p==null)-(b.p==null)||(a.p==null?a.o-b.o:r*(a.p-b.p)||a.o-b.o);
-  list.sort(sort==="up"?(a,b)=>preis(a,b,1):sort==="down"?(a,b)=>preis(a,b,-1):(a,b)=>a.o-b.o);
+  let list=LISTE.filter(i=>cat==="Alle"||i.k===cat).filter(i=>!(hide&&(taken[i.id]||i.v)));
+  const ord=i=>ALL.indexOf(i);
+  const preis=(a,b,r)=>(a.p==null)-(b.p==null)||(a.p==null?ord(a)-ord(b):r*(a.p-b.p)||ord(a)-ord(b));
+  list.sort(sort==="up"?(a,b)=>preis(a,b,1):sort==="down"?(a,b)=>preis(a,b,-1):(a,b)=>ord(a)-ord(b));
   const el=document.getElementById("list");
   if(!list.length){el.innerHTML=`<p class="empty">Hier ist alles vergeben. Danke euch!</p>`;return}
-  el.innerHTML=list.map((it,idx)=>{
-    const t=!!taken[it.id]||!!it.v;
+  el.innerHTML=list.map(it=>{
+    const off=it.status==="offline";
+    const t=!!taken[it.id]||!!it.v||off;
     const media=it.img
       ?`<img src="${esc(it.img)}" alt="${esc(it.n)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<span>Bild folgt</span>'}))">`
       :`<div class="ph"><span>Bild folgt</span></div>`;
-    return `<article class="item${t?" taken":""}${asking===it.id?" asking":""}" data-id="${it.id}">
-      <div class="media"><span class="platz">${it.o+1}</span>${media}<div class="taken-tag">${it.v?"Vergriffen":"Vergeben"}</div></div>
+    const tag=off?"Offline":it.v?"Vergriffen":"Vergeben";
+    return `<article class="item${t?" taken":""}${asking===it.id?" asking":""}" data-id="${esc(it.id)}">
+      <div class="media"><span class="platz">${it.o==null?"–":it.o+1}</span>${media}<div class="taken-tag">${tag}</div></div>
       <div class="info">
         <h3>${esc(it.n)}</h3>
         <div class="sub">${esc(it.s)}</div>
-        <p class="meta"><b>${it.v?"Gerade vergriffen":it.pd?esc(it.pd):it.p!=null?"ca. "+fmt(it.p):"Preis im Shop"}</b>${it.q?` <span class="q">bei ${esc(it.q)}</span>`:""} · ${esc(it.st)}</p>
+        <p class="meta"><b>${it.v?"Gerade vergriffen":it.pd?esc(it.pd):it.p!=null?"ca. "+fmt(it.p):"Preis im Shop"}</b>${it.q?` <span class="q">bei ${esc(it.q)}</span>`:""}${it.st?" · "+esc(it.st):""}</p>
         ${it.no?`<div class="note">${esc(it.no)}</div>`:""}
       </div>
       <div class="actions">
-          ${it.v?`<button class="btn" disabled title="Der Druck ist im Shop nicht mehr erhältlich">Im Shop ansehen →</button><button class="btn" disabled title="Vergriffen, kann gerade nicht verschenkt werden">Vergriffen</button>`:`<a class="btn" href="${esc(it.u)}" target="_blank" rel="noopener">Im Shop ansehen →</a>
-          ${t?(mine[it.id]?`<button class="btn" data-undo>Doch nicht</button>`:`<button class="btn" disabled title="Hat schon jemand anderes übernommen">Vergeben</button>`):`<button class="btn primary take" data-ask>Ich schenk das</button>`}`}
-          <div class="confirm"><p>Sicher? Dann sehen alle anderen es als vergeben.</p>
-            <div class="row"><button class="btn primary" data-take>Ja, ist meins</button><button class="btn" data-cancel>Abbrechen</button></div>
-          </div>
+        ${admin?adminZeile(it):it.v?`<button class="btn" disabled title="Gerade nicht erhältlich">Im Shop ansehen →</button><button class="btn" disabled title="Vergriffen, kann gerade nicht verschenkt werden">Vergriffen</button>`:`<a class="btn" href="${esc(it.u)}" target="_blank" rel="noopener">Im Shop ansehen →</a>
+        ${t?(mine[it.id]?`<button class="btn" data-undo>Doch nicht</button>`:`<button class="btn" disabled title="Hat schon jemand anderes übernommen">Vergeben</button>`):`<button class="btn primary take" data-ask>Ich schenk das</button>`}`}
+        <div class="confirm"><p>Sicher? Dann sehen alle anderen es als vergeben.</p>
+          <div class="row"><button class="btn primary" data-take>Ja, ist meins</button><button class="btn" data-cancel>Abbrechen</button></div>
+        </div>
       </div>
     </article>`}).join("");
 }
-function all(){renderFilters();renderStats();render();setTimeout(wo)}
+function adminLeiste(){
+  const el=document.getElementById("admbar");
+  el.hidden=!admin;document.body.classList.toggle("admin",admin);
+  document.getElementById("adm-status").textContent=dirty?"Ungespeicherte Änderungen":"Alles gespeichert";
+  document.getElementById("adm-save").disabled=!dirty||busy;
+}
+function all(){aufbereiten();renderFilters();renderStats();render();adminLeiste();setTimeout(wo)}
+function geaendert(){dirty=true;all()}
+function verschieben(id,ziel){
+  const i=ALL.findIndex(x=>x.id===id);if(i<0)return;
+  ziel=Math.max(0,Math.min(ALL.length-1,ziel));if(ziel===i)return;
+  const [it]=ALL.splice(i,1);ALL.splice(ziel,0,it);geaendert();
+  requestAnimationFrame(()=>{const c=document.querySelector(`.item[data-id="${CSS.escape(id)}"]`);c&&c.scrollIntoView({block:"center",behavior:"smooth"})});
+}
 
+// Formular für neue und bestehende Einträge
+const F=()=>document.getElementById("form");
+function formOeffnen(id){
+  bearbeite=id;const it=id?ALL.find(x=>x.id===id):{status:"ok"};
+  const f=F();
+  for(const k of ["n","s","k","st","pd","u","img","no","status"])f.elements[k].value=it[k]||(k==="status"?"ok":"");
+  f.elements.platz.value=id?ALL.indexOf(it)+1:ALL.length+1;f.elements.platz.max=ALL.length+(id?0:1);
+  document.getElementById("form-titel").textContent=id?"Eintrag bearbeiten":"Neuer Eintrag";
+  document.getElementById("form-fehler").hidden=true;
+  document.getElementById("dlg").hidden=false;document.body.classList.add("dlg-offen");
+  f.elements.n.focus();
+}
+function dlgZu(){document.getElementById("dlg").hidden=true;document.body.classList.remove("dlg-offen");bearbeite=null}
+function preisZahl(t){const m=String(t).replace(/\./g,"").match(/(\d+)(?:,(\d{1,2}))?/);return m?parseFloat(m[1]+"."+(m[2]||"0")):null}
+document.getElementById("form").addEventListener("submit",e=>{
+  e.preventDefault();const f=F(), v=k=>f.elements[k].value.trim();
+  const fehler=[];if(!v("n"))fehler.push("Name fehlt.");if(v("u")&&!/^https?:\/\//.test(v("u")))fehler.push("Der Link muss mit https:// anfangen.");
+  if(v("img")&&!/^(https?:\/\/|\.bilder\/)/.test(v("img")))fehler.push("Die Bild-Adresse muss mit https:// anfangen.");
+  if(fehler.length){const el=document.getElementById("form-fehler");el.textContent=fehler.join(" ");el.hidden=false;return}
+  let it=bearbeite?ALL.find(x=>x.id===bearbeite):null;
+  if(!it){let id=slug(v("n"))||"wunsch",n=2;while(ALL.some(x=>x.id===id))id=slug(v("n")).slice(0,36)+"-"+n++;it={id};ALL.push(it)}
+  Object.assign(it,{n:v("n"),s:v("s"),k:v("k"),st:v("st"),pd:v("pd"),p:preisZahl(v("pd")),u:v("u"),img:v("img"),no:v("no"),status:v("status")||"ok"});
+  if(!it.pd)it.p=null;
+  dlgZu();verschieben(it.id,(parseInt(v("platz"))||ALL.length)-1);geaendert();
+});
+
+async function adminSpeichern(){
+  if(busy||!dirty)return;busy=true;adminLeiste();
+  try{
+    if(!ONLINE)throw new Error("offline");
+    const items=ALL.map(({id,n,s,k,st,p,pd,q,u,img,no,status})=>({id,n,s,k,st,p,pd,q,u,img,no,status}));
+    await schreiben(PFAD_LISTE,{items:[]},d=>{d.items=items;d.geaendert=new Date().toISOString()},"Wunschliste bearbeitet");
+    dirty=false;hinweis("Gespeichert. Alle sehen jetzt die neue Liste.");
+  }catch(err){hinweis("Speichern hat nicht geklappt. Prüf kurz dein Internet und versuch es nochmal.")}
+  busy=false;adminLeiste();
+}
+async function vergabeZuruecksetzen(id){
+  if(busy)return;busy=true;
+  try{await schreiben(PFAD_VERGEBEN,{vergeben:{}},d=>{if(!(d.vergeben||{})[id])return false;delete d.vergeben[id]},"Vergabe zurückgesetzt (Admin)");delete taken[id];delete mine[id];save()}
+  catch(err){hinweis("Zurücksetzen hat nicht geklappt.")}
+  busy=false;loeschFrage=null;await laden(false);
+}
+async function anmelden(e){
+  e.preventDefault();const pw=document.getElementById("pw");
+  if(await hash(pw.value)===ADMIN_HASH){
+    admin=true;cat="Alle";sort="list";hide=false;pw.value="";
+    document.querySelectorAll("[data-sort]").forEach(x=>{x.setAttribute("aria-pressed",x.dataset.sort==="list");if(x.dataset.sort==="price")x.textContent="Preis"});
+    document.querySelector("[data-hide]").setAttribute("aria-pressed","false");
+    document.getElementById("login").hidden=true;all();window.scrollTo({top:document.getElementById("list").offsetTop-120,behavior:"smooth"});
+  }else{document.getElementById("pw-fehler").hidden=false;pw.select()}
+}
+document.getElementById("login-form").addEventListener("submit",anmelden);
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("dlg").hidden)dlgZu()});
+
+document.addEventListener("change",e=>{
+  const card=e.target.closest(".item"), id=card&&card.dataset.id;if(!id)return;
+  if(e.target.matches("[data-status]")){ALL.find(x=>x.id===id).status=e.target.value;geaendert()}
+  if(e.target.matches("[data-pos]")){verschieben(id,(parseInt(e.target.value)||1)-1)}
+});
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   const card=b.closest(".item"), id=card&&card.dataset.id;
+  if(b.id==="adm-open"){document.getElementById("login").hidden=false;document.getElementById("pw-fehler").hidden=true;document.getElementById("pw").focus();return}
+  if(b.id==="login-zu"){document.getElementById("login").hidden=true;return}
+  if(b.id==="adm-neu"){formOeffnen(null);return}
+  if(b.id==="adm-save"){adminSpeichern();return}
+  if(b.id==="adm-ende"){if(dirty){hinweis("Erst speichern oder die Seite neu laden, um Änderungen zu verwerfen.");return}admin=false;all();return}
+  if(b.id==="dlg-zu"){dlgZu();return}
   if(b.dataset.cat){cat=b.dataset.cat;all();return}
   if(b.dataset.sort){
     sort=b.dataset.sort==="list"?"list":sort==="up"?"down":sort==="down"?"list":"up";
@@ -319,28 +491,34 @@ document.addEventListener("click",async e=>{
     pb.setAttribute("aria-pressed",sort!=="list");lb.setAttribute("aria-pressed",sort==="list");
     render();setTimeout(wo);return}
   if(b.hasAttribute("data-hide")){hide=!hide;b.setAttribute("aria-pressed",hide);render();return}
+  if(!id)return;
+  if(b.hasAttribute("data-hoch")){verschieben(id,ALL.findIndex(x=>x.id===id)-1);return}
+  if(b.hasAttribute("data-runter")){verschieben(id,ALL.findIndex(x=>x.id===id)+1);return}
+  if(b.hasAttribute("data-edit")){formOeffnen(id);return}
+  if(b.hasAttribute("data-reset")){if(loeschFrage!==id){loeschFrage=id;render();return}vergabeZuruecksetzen(id);return}
   if(b.hasAttribute("data-ask")){asking=id;render();return}
   if(b.hasAttribute("data-cancel")){asking=null;render();return}
   if(b.hasAttribute("data-take")||b.hasAttribute("data-undo")){
     if(busy)return;busy=true;b.disabled=true;
     try{b.hasAttribute("data-take")?await markieren(id):await freigeben(id)}
     catch(err){hinweis("Das hat nicht geklappt. Prüf kurz dein Internet und versuch es nochmal.")}
-    busy=false;asking=null;await laden();renderStats();render();return}
+    busy=false;asking=null;await laden(false);return}
 });
 // Mobil: zeigt beim Scrollen an, bei welchem Wunsch man gerade ist
 function wo(){
   const el=document.getElementById("where"), items=[...document.querySelectorAll(".item")];
   const start=document.getElementById("list").getBoundingClientRect().top;
-  if(!items.length||start>innerHeight*.5){el.classList.remove("on");return}
+  if(!items.length||start>innerHeight*.5||admin){el.classList.remove("on");return}
   const mitte=innerHeight*.4;
   let akt=items[0];
   for(const it of items){if(it.getBoundingClientRect().top<=mitte)akt=it;else break}
-  const i=ITEMS.find(x=>x.id===akt.dataset.id);
-  el.innerHTML=cat==="Alle"&&!hide&&sort==="list"?`Platz ${i.o+1}<span>von ${ITEMS.length}</span>`:`Platz ${i.o+1}<span>· ${items.indexOf(akt)+1} von ${items.length}${cat!=="Alle"?" in "+cat:""}</span>`;
+  const i=ALL.find(x=>x.id===akt.dataset.id);if(!i||i.o==null)return;
+  const anzahl=ALL.filter(x=>x.status!=="offline").length;
+  el.innerHTML=cat==="Alle"&&!hide&&sort==="list"?`Platz ${i.o+1}<span>von ${anzahl}</span>`:`Platz ${i.o+1}<span>· ${items.indexOf(akt)+1} von ${items.length}${cat!=="Alle"?" in "+esc(cat):""}</span>`;
   el.classList.add("on");
 }
 addEventListener("scroll",()=>requestAnimationFrame(wo),{passive:true});
-all();laden();
+aufbereiten();all();laden(true);
 </script>
 </body>
 </html>
