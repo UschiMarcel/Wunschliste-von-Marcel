@@ -114,6 +114,13 @@ body.dlg-offen{overflow:hidden}
 .meta{font-size:15px;color:var(--ink-2);margin-bottom:16px}
 .meta b{color:var(--ink);font-weight:600}
 .meta .q{color:var(--ink-3)}
+.meta .q a{color:inherit;text-decoration:underline;text-decoration-color:var(--lav);text-decoration-thickness:3px;text-underline-offset:4px}
+.meta .q a:hover{color:var(--ink)}
+.item.zwei .actions .take,.item.zwei .actions [data-undo],.item.zwei .actions > .btn:disabled{grid-column:1/-1}
+.btn.shop1{border-width:2px}
+.item.zwei .actions{grid-template-columns:1fr}
+@media (max-width:760px){.item.zwei .actions{grid-template-columns:1fr 1fr}}
+.btn{min-width:0}
 .alt{display:inline-block;font-size:14px;color:var(--ink-2);margin:-4px 0 16px;text-decoration:underline;text-decoration-color:var(--lav);text-decoration-thickness:3px;text-underline-offset:4px}
 a.alt:hover{color:var(--ink)}
 .note{background:var(--field);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--ink-2);margin-bottom:16px}
@@ -215,6 +222,7 @@ footer p{font-size:14px;color:var(--ink-3)}
     <label>Link zum Produkt<input name="u" type="url" placeholder="https://…"></label>
     <label>Bild-Adresse<input name="img" placeholder="https://… (lange drücken → Bildadresse kopieren)"></label>
     <label>Notiz<textarea name="no" rows="2"></textarea></label>
+    <div class="zwei"><label>Zweiter Shop<input name="q" placeholder="z. B. Thalia"></label><label>Link zweiter Shop<input name="qu" type="url" placeholder="https://…"></label></div>
     <label>Alternative (Text)<input name="at" placeholder="z. B. Kleinere Version: 6 QT für 199 $"></label>
     <label>Alternative (Link)<input name="au" type="url" placeholder="https://…"></label>
     <label>Status<select name="status"><option value="ok">Verfügbar</option><option value="vergriffen">Vergriffen</option><option value="offline">Offline</option></select></label>
@@ -240,8 +248,8 @@ const ITEMS = [
  {n:"Sony MDR-3R",s:"Kopfhörer im Walkman-Look von 1979",k:"Technik",st:"Sony",p:59.99,pd:"59,99 €",u:"https://www.sony.de/headphones/products/mdr-3r",i:"https://sony.scene7.com/is/image/sonyglobalsolutions/MDR-3R_primary-image_silver?$S7Product$&fmt=png-alpha"},
  {n:"Record Weight",s:"Plattengewicht",k:"Platten",st:"Amazon",p:30.66,pd:"30,66 €",u:"https://amzn.eu/d/j8SAoLS",i:"https://m.media-amazon.com/images/I/61b473LJGCL._AC_SX679_.jpg"},
  {n:"LORE Discovery Set",s:"Parfum",k:"Fashion",st:"LORE",p:22,pd:"25 $",u:"https://lore.world/products/lore-discovery-set?variant=46041957957795",i:"https://lore.world/cdn/shop/files/LORE-Discover-Set.png?v=1757898895",no:"Noch nicht in Europa verfügbar (Stand 25.11.)."},
- {n:"Thing Thing",s:"Brettspiel",k:"Brettspiel",st:"Online",p:29.95,pd:"29,95 €",q:"Gamer's HQ",u:"https://boardgamegeek.com/boardgame/426162/thing-thing",i:"https://cf.geekdo-images.com/M-g9vR_WhiLjwhmrnwHC8w__opengraph/img/QJn_XD61gKLuyOke_TnmNRSlyhY=/0x269:1145x870/fit-in/1200x630/filters:strip_icc()/pic8554052.png"},
- {n:"Endeavor: Die Tiefsee",s:"Kennerspiel des Jahres 2025",k:"Brettspiel",st:"Online",p:61.99,pd:"61,99 €",q:"Thalia",u:"https://www.spiel-des-jahres.de/spiele/endeavor-die-tiefsee/",i:"https://www.spiel-des-jahres.de/wp-content/uploads/2025/05/or_vor.jpg"},
+ {n:"Thing Thing",s:"Brettspiel",k:"Brettspiel",st:"Online",p:29.95,pd:"29,95 €",q:"Brettspielpreise.de",qu:"https://brettspielpreise.de/item/show/95439/thing-thing",u:"https://boardgamegeek.com/boardgame/426162/thing-thing",i:"https://cf.geekdo-images.com/M-g9vR_WhiLjwhmrnwHC8w__opengraph/img/QJn_XD61gKLuyOke_TnmNRSlyhY=/0x269:1145x870/fit-in/1200x630/filters:strip_icc()/pic8554052.png"},
+ {n:"Endeavor: Die Tiefsee",s:"Kennerspiel des Jahres 2025",k:"Brettspiel",st:"Online",p:61.99,pd:"61,99 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1073102304",u:"https://www.spiel-des-jahres.de/spiele/endeavor-die-tiefsee/",i:"https://www.spiel-des-jahres.de/wp-content/uploads/2025/05/or_vor.jpg"},
  {n:"Microplane Reibe",s:"Reibe",k:"Küche",st:"Amazon",p:23.29,pd:"23,29 €",u:"https://amzn.eu/d/9tF7DcN",i:"https://www.microplane-brandshop.com/media/0a/41/ca/1715845424/7359_-_Reibe-1.jpg"},
  {n:"MAC Chef Series 7 1/4\" Chef's Knife (HB-70)",s:"Messer",k:"Küche",st:"MAC Knife",p:52,pd:"60 $ statt 85 $",u:"https://www.macknife.com/products/holiday-sale-2026-chef-series-7-1-4-chefs-knife-hb-70",i:"https://www.macknife.com/cdn/shop/files/HB-70_24cfd4c6-5577-4168-9e7d-344773d47e60_grande.jpg",no:"Das andere lieber, aber das hier auch."},
  {n:"Schleifstein",s:"Messerpflege",k:"Küche",st:"Amazon",p:37.99,pd:"37,99 €",u:"https://amzn.eu/d/2ya2tNv",i:"https://m.media-amazon.com/images/I/71+JNJS2gSL._AC_SL1500_.jpg",no:"Der von Papa ist alt, dreckig und Ecken sind rausgebrochen."},
@@ -254,24 +262,24 @@ const ITEMS = [
  {n:"Le Labo Discovery Set",s:"Parfum",k:"Fashion",st:"Le Labo",p:40,pd:"40,00 €",u:"https://www.lelabofragrances.eu/de/de/discovery-sets/classic-collection/discovery-set/5-4ml",i:"https://lelaboeu-java.s3.amazonaws.com/images/skus/J42G01R000__PRODUCT_01--IMG_1200--DISCOVERYSET-1073199179.jpg"},
  {n:"Toskovat Sample Set",s:"Parfum",k:"Fashion",st:"Toskovat",p:215,pd:"215,00 €",u:"https://toskovat.com/products/18-sample-discovery-set-with-50-off-on-upgrading-to-a-bottle",i:"https://toskovat.com/cdn/shop/files/IMG_3814-Edit-scaled.jpg?v=1737123953",no:"Evtl. nicht in DE verfügbar, müsste man schauen."},
  {n:"LEGO Concorde (10318)",s:"Bauset",k:"Spielzeug",st:"LEGO",p:199.99,pd:"199,99 €",u:"https://www.lego.com/de-de/product/concorde-10318",i:"https://www.lego.com/cdn/cs/set/assets/bltdc7097183ba14c89/10318.png"},
- {n:"DISC Style",s:"Ian Anderson",k:"Buch",st:"Amazon",p:25,pd:"25,00 €",q:"Booklooker",u:"https://amzn.eu/d/ie3UzLg",i:"https://pictures.abebooks.com/isbn/9783283003692-de.jpg"},
+ {n:"DISC Style",s:"Ian Anderson",k:"Buch",st:"Amazon",p:25,pd:"25,00 €",q:"Booklooker",qu:"https://www.booklooker.de/B%C3%BCcher/Angebote/isbn=9783283003692",u:"https://amzn.eu/d/ie3UzLg",i:"https://pictures.abebooks.com/isbn/9783283003692-de.jpg"},
  {n:"Martini Cat",s:"Gemälde-Print, Mya Vincent",k:"Kunst",st:"Mya Vincent",p:null,u:"https://myavincentfineart.com/prints/p/backordermartini",v:1,i:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlp9z9aETfmAwFsqiwVHQq1KUqDQH-efL1jg&s"},
- {n:"Orientalism",s:"Edward W. Said",k:"Buch",st:"Amazon",p:15.99,pd:"15,99 €",q:"Thalia",u:"https://amzn.eu/d/4rAgrSL",i:"https://images.thalia.media/03/-/1655b4cc50e548648a5be277264ca929/orientalism-taschenbuch-edward-w-said-englisch.jpeg"},
- {n:"Caps Lock",s:"Ruben Pater",k:"Buch",st:"Amazon",p:25.99,pd:"25,99 €",q:"Thalia",u:"https://amzn.eu/d/2QjEsZt",i:"https://images.thalia.media/03/-/d7a002bcd71545b6b96a52bf567bb529/caps-lock-how-capitalism-took-hold-of-graphic-design-and-how-to-escape-from-it-taschenbuch-ruben-pater-englisch.jpeg"},
- {n:"Glossary of Undisciplined Design",s:"Anja Kaiser",k:"Buch",st:"Amazon",p:24,pd:"24,00 €",q:"Thalia",u:"https://amzn.eu/d/0RQJlGK",i:"https://images.thalia.media/03/-/ff0a72972f53490e8b7dd2a636b158de/glossary-of-undisciplined-design-paperback-englisch.jpeg"},
- {n:"One Day, Everyone Will Have Always Been Against This",s:"Omar El Akkad",k:"Buch",st:"Amazon",p:14.99,pd:"14,99 €",q:"Thalia",u:"https://amzn.eu/d/eaLcR38",i:"https://images.thalia.media/03/-/cc6ab95e06414c26b003d0243c7fa3a0/one-day-everyone-will-have-always-been-against-this-taschenbuch-omar-el-akkad-englisch.jpeg"},
- {n:"So wenig Design wie möglich",s:"Dieter Rams",k:"Buch",st:"Amazon",p:79.95,pd:"79,95 €",q:"Thalia",u:"https://amzn.eu/d/6k4j4jo",i:"https://images.thalia.media/03/-/ff0a2c83535f497eb629d09232bc903e/dieter-rams-so-wenig-design-wie-moeglich-gebundene-ausgabe-dieter-rams.jpeg"},
- {n:"Straight Jacket",s:"Matthew Todd",k:"Buch",st:"Amazon",p:5.51,pd:"5,51 €",q:"Thalia",u:"https://amzn.eu/d/6718v56",i:"https://images.thalia.media/03/-/4a533d3255b54053884b264fa34cab96/todd-m-straight-jacket.jpeg"},
- {n:"Die feinen Unterschiede",s:"Pierre Bourdieu",k:"Buch",st:"Amazon",p:28,pd:"28,00 €",q:"Thalia",u:"https://amzn.eu/d/8u7eZWm",i:"https://images.thalia.media/03/-/15486d90257c4011a30355fc6f5db598/die-feinen-unterschiede-taschenbuch-pierre-bourdieu.jpeg"},
- {n:"The Velvet Rage",s:"Alan Downs PhD",k:"Buch",st:"Amazon",p:18.99,pd:"18,99 €",q:"Thalia",u:"https://amzn.eu/d/cjYMMpr",i:"https://images.thalia.media/03/-/85eca897b432469f89596ebf2266c44a/the-velvet-rage-taschenbuch-alan-downs-englisch.jpeg"},
- {n:"Gender (Look Again, Vol. 4)",s:"Travis Alabanza",k:"Buch",st:"Amazon",p:15.99,pd:"15,99 €",q:"Thalia",u:"https://amzn.eu/d/3rzOGnZ",i:"https://images.thalia.media/03/-/d99d45060b1a4a8ead959f8af1a1f4a1/gender-taschenbuch-travis-alabanza-englisch.jpeg"},
- {n:"Upgrade Available",s:"Julia Christensen",k:"Buch",st:"Amazon",p:29.99,pd:"29,99 €",q:"Thalia",u:"https://amzn.eu/d/irxQMku",i:"https://images.thalia.media/03/-/ef84ae35613244d08d2ad7d8681f41ff/upgrade-available-taschenbuch-julia-christensen-englisch.jpeg"},
- {n:"What Design Can't Do",s:"Silvio Lorusso",k:"Buch",st:"Amazon",p:25.99,pd:"25,99 €",q:"Thalia",u:"https://amzn.eu/d/f8qqYOo",i:"https://images.thalia.media/03/-/6fd7e984ad7348b7bb362b8c1d725bb1/what-design-can-t-do-taschenbuch-silvio-lorusso-englisch.jpeg"},
+ {n:"Orientalism",s:"Edward W. Said",k:"Buch",st:"Amazon",p:15.99,pd:"15,99 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1001541401",u:"https://amzn.eu/d/4rAgrSL",i:"https://images.thalia.media/03/-/1655b4cc50e548648a5be277264ca929/orientalism-taschenbuch-edward-w-said-englisch.jpeg"},
+ {n:"Caps Lock",s:"Ruben Pater",k:"Buch",st:"Amazon",p:25.99,pd:"25,99 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1061655165",u:"https://amzn.eu/d/2QjEsZt",i:"https://images.thalia.media/03/-/d7a002bcd71545b6b96a52bf567bb529/caps-lock-how-capitalism-took-hold-of-graphic-design-and-how-to-escape-from-it-taschenbuch-ruben-pater-englisch.jpeg"},
+ {n:"Glossary of Undisciplined Design",s:"Anja Kaiser",k:"Buch",st:"Amazon",p:24,pd:"24,00 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1065928817",u:"https://amzn.eu/d/0RQJlGK",i:"https://images.thalia.media/03/-/ff0a72972f53490e8b7dd2a636b158de/glossary-of-undisciplined-design-paperback-englisch.jpeg"},
+ {n:"One Day, Everyone Will Have Always Been Against This",s:"Omar El Akkad",k:"Buch",st:"Amazon",p:14.99,pd:"14,99 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1076699430",u:"https://amzn.eu/d/eaLcR38",i:"https://images.thalia.media/03/-/cc6ab95e06414c26b003d0243c7fa3a0/one-day-everyone-will-have-always-been-against-this-taschenbuch-omar-el-akkad-englisch.jpeg"},
+ {n:"So wenig Design wie möglich",s:"Dieter Rams",k:"Buch",st:"Amazon",p:79.95,pd:"79,95 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1025207088",u:"https://amzn.eu/d/6k4j4jo",i:"https://images.thalia.media/03/-/ff0a2c83535f497eb629d09232bc903e/dieter-rams-so-wenig-design-wie-moeglich-gebundene-ausgabe-dieter-rams.jpeg"},
+ {n:"Straight Jacket",s:"Matthew Todd",k:"Buch",st:"Amazon",p:5.51,pd:"5,51 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1082758508",u:"https://amzn.eu/d/6718v56",i:"https://images.thalia.media/03/-/4a533d3255b54053884b264fa34cab96/todd-m-straight-jacket.jpeg"},
+ {n:"Die feinen Unterschiede",s:"Pierre Bourdieu",k:"Buch",st:"Amazon",p:28,pd:"28,00 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1000433395",u:"https://amzn.eu/d/8u7eZWm",i:"https://images.thalia.media/03/-/15486d90257c4011a30355fc6f5db598/die-feinen-unterschiede-taschenbuch-pierre-bourdieu.jpeg"},
+ {n:"The Velvet Rage",s:"Alan Downs PhD",k:"Buch",st:"Amazon",p:18.99,pd:"18,99 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1018707848",u:"https://amzn.eu/d/cjYMMpr",i:"https://images.thalia.media/03/-/85eca897b432469f89596ebf2266c44a/the-velvet-rage-taschenbuch-alan-downs-englisch.jpeg"},
+ {n:"Gender (Look Again, Vol. 4)",s:"Travis Alabanza",k:"Buch",st:"Amazon",p:15.99,pd:"15,99 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1061972298",u:"https://amzn.eu/d/3rzOGnZ",i:"https://images.thalia.media/03/-/d99d45060b1a4a8ead959f8af1a1f4a1/gender-taschenbuch-travis-alabanza-englisch.jpeg"},
+ {n:"Upgrade Available",s:"Julia Christensen",k:"Buch",st:"Amazon",p:29.99,pd:"29,99 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1057238325",u:"https://amzn.eu/d/irxQMku",i:"https://images.thalia.media/03/-/ef84ae35613244d08d2ad7d8681f41ff/upgrade-available-taschenbuch-julia-christensen-englisch.jpeg"},
+ {n:"What Design Can't Do",s:"Silvio Lorusso",k:"Buch",st:"Amazon",p:25.99,pd:"25,99 €",q:"Thalia",qu:"https://www.thalia.de/shop/home/artikeldetails/A1070415350",u:"https://amzn.eu/d/f8qqYOo",i:"https://images.thalia.media/03/-/6fd7e984ad7348b7bb362b8c1d725bb1/what-design-can-t-do-taschenbuch-silvio-lorusso-englisch.jpeg"},
  {n:"Buster + Punch Take-Out Lampe",s:"Tischleuchte",k:"Möbel",st:"Buster + Punch",p:350,pd:"299,00 £",u:"https://uk.busterandpunch.com/products/takeout-portable-table-light?variant=50574952497437",i:"https://uk.busterandpunch.com/cdn/shop/files/bp_takeout_brass_ust-054282_a1_on_web_bc14ea1a-8b12-4720-99e3-d65c517d866a.jpg?v=1786013339&width=1200",no:"In Stahl."}
 ];
 const slug=n=>n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
 // Startliste (wird durch wunschliste/liste.json aus dem Daten-Repo ersetzt, sobald die existiert)
-let ALL=ITEMS.map(it=>({id:slug(it.n),n:it.n,s:it.s||"",k:it.k||"",st:it.st||"",p:it.p??null,pd:it.pd||"",q:it.q||"",u:it.u||"",
+let ALL=ITEMS.map(it=>({id:slug(it.n),n:it.n,s:it.s||"",k:it.k||"",st:it.st||"",p:it.p??null,pd:it.pd||"",q:it.q||"",qu:it.qu||"",u:it.u||"",
   img:it.i?".bilder/"+slug(it.n)+".jpg":"",no:it.no||"",at:it.at||"",au:it.au||"",status:it.v?"vergriffen":"ok"}));
 let LISTE=[]; // was gerade angezeigt wird
 
@@ -392,6 +400,13 @@ function adminZeile(it){
     </div>
   </div>`;
 }
+// Zweiter Shop (Preisquelle) zuerst, weil er bevorzugt ist; der ursprüngliche Link als zweite Option
+function shopName(name,url){return name==="Brettspielpreise.de"?"Preise vergleichen →":`Bei ${esc(name)} kaufen →`}
+function shopButtons(it){
+  const haupt=it.st&&!/^online$/i.test(it.st)&&!/boardgamegeek|spiel-des-jahres/.test(it.u)?`Bei ${esc(it.st)} kaufen →`:(it.qu?"Mehr Infos →":"Im Shop ansehen →");
+  if(!it.qu)return `<a class="btn" href="${esc(it.u)}" target="_blank" rel="noopener">Im Shop ansehen →</a>`;
+  return `<a class="btn shop1" href="${esc(it.qu)}" target="_blank" rel="noopener">${shopName(it.q)}</a><a class="btn" href="${esc(it.u)}" target="_blank" rel="noopener">${haupt}</a>`;
+}
 function render(){
   let list=LISTE.filter(i=>cat==="Alle"||i.k===cat).filter(i=>!(hide&&(taken[i.id]||i.v))).filter(i=>maxP==null||(i.p!=null&&i.p<=maxP));
   const ord=i=>ALL.indexOf(i);
@@ -406,17 +421,18 @@ function render(){
       ?`<img src="${esc(it.img)}" alt="${esc(it.n)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<span>Bild folgt</span>'}))">`
       :`<div class="ph"><span>Bild folgt</span></div>`;
     const tag=off?"Offline":it.v?"Vergriffen":"Vergeben";
-    return `<article class="item${t?" taken":""}${asking===it.id?" asking":""}" data-id="${esc(it.id)}">
+    const zwei=!!(it.qu&&!it.v&&!admin);
+    return `<article class="item${t?" taken":""}${zwei?" zwei":""}${asking===it.id?" asking":""}" data-id="${esc(it.id)}">
       <div class="media"><span class="platz">${it.o==null?"–":it.o+1}</span>${media}<div class="taken-tag">${tag}</div></div>
       <div class="info">
         <h3>${esc(it.n)}</h3>
         <div class="sub">${esc(it.s)}</div>
-        <p class="meta"><b>${it.v?"Gerade vergriffen":it.pd?esc(it.pd):it.p!=null?"ca. "+fmt(it.p):"Preis im Shop"}</b>${it.q?` <span class="q">bei ${esc(it.q)}</span>`:""}${it.st?" · "+esc(it.st):""}</p>
+        <p class="meta"><b>${it.v?"Gerade vergriffen":it.pd?esc(it.pd):it.p!=null?"ca. "+fmt(it.p):"Preis im Shop"}</b>${it.q?` <span class="q">bei ${it.qu?`<a href="${esc(it.qu)}" target="_blank" rel="noopener">${esc(it.q)}</a>`:esc(it.q)}</span>`:""}${it.st&&!/^online$/i.test(it.st)?" · "+esc(it.st):""}</p>
         ${it.no?`<div class="note">${esc(it.no)}</div>`:""}
         ${it.at?(it.au&&!admin?`<a class="alt" href="${esc(it.au)}" target="_blank" rel="noopener">${esc(it.at)} →</a>`:`<p class="alt">${esc(it.at)}</p>`):""}
       </div>
       <div class="actions">
-        ${admin?adminZeile(it):it.v?`<button class="btn" disabled title="Gerade nicht erhältlich">Im Shop ansehen →</button><button class="btn" disabled title="Vergriffen, kann gerade nicht verschenkt werden">Vergriffen</button>`:`<a class="btn" href="${esc(it.u)}" target="_blank" rel="noopener">Im Shop ansehen →</a>
+        ${admin?adminZeile(it):it.v?`<button class="btn" disabled title="Gerade nicht erhältlich">Im Shop ansehen →</button><button class="btn" disabled title="Vergriffen, kann gerade nicht verschenkt werden">Vergriffen</button>`:`${shopButtons(it)}
         ${t?(mine[it.id]?`<button class="btn" data-undo>Doch nicht</button>`:`<button class="btn" disabled title="Hat schon jemand anderes übernommen">Vergeben</button>`):`<button class="btn primary take" data-ask>Ich schenk das</button>`}`}
         <div class="confirm"><p>Sicher? Dann sehen alle anderen es als vergeben.</p>
           <div class="row"><button class="btn primary" data-take>Ja, ist meins</button><button class="btn" data-cancel>Abbrechen</button></div>
@@ -486,7 +502,7 @@ const F=()=>document.getElementById("form");
 function formOeffnen(id){
   bearbeite=id;const it=id?ALL.find(x=>x.id===id):{status:"ok"};
   const f=F();
-  for(const k of ["n","s","k","st","pd","u","img","no","at","au","status"])f.elements[k].value=it[k]||(k==="status"?"ok":"");
+  for(const k of ["n","s","k","st","pd","u","img","no","q","qu","at","au","status"])f.elements[k].value=it[k]||(k==="status"?"ok":"");
   f.elements.platz.value=id?ALL.indexOf(it)+1:ALL.length+1;f.elements.platz.max=ALL.length+(id?0:1);
   document.getElementById("form-titel").textContent=id?"Eintrag bearbeiten":"Neuer Eintrag";
   document.getElementById("form-fehler").hidden=true;
@@ -498,12 +514,13 @@ function preisZahl(t){const m=String(t).replace(/\./g,"").match(/(\d+)(?:,(\d{1,
 document.getElementById("form").addEventListener("submit",e=>{
   e.preventDefault();const f=F(), v=k=>f.elements[k].value.trim();
   const fehler=[];if(!v("n"))fehler.push("Name fehlt.");if(v("u")&&!/^https?:\/\//.test(v("u")))fehler.push("Der Link muss mit https:// anfangen.");
+  if(v("qu")&&!/^https?:\/\//.test(v("qu")))fehler.push("Der Link zum zweiten Shop muss mit https:// anfangen.");
   if(v("au")&&!/^https?:\/\//.test(v("au")))fehler.push("Der Alternativ-Link muss mit https:// anfangen.");
   if(v("img")&&!/^(https?:\/\/|\.bilder\/)/.test(v("img")))fehler.push("Die Bild-Adresse muss mit https:// anfangen.");
   if(fehler.length){const el=document.getElementById("form-fehler");el.textContent=fehler.join(" ");el.hidden=false;return}
   let it=bearbeite?ALL.find(x=>x.id===bearbeite):null;
   if(!it){let id=slug(v("n"))||"wunsch",n=2;while(ALL.some(x=>x.id===id))id=slug(v("n")).slice(0,36)+"-"+n++;it={id};ALL.push(it)}
-  Object.assign(it,{n:v("n"),s:v("s"),k:v("k"),st:v("st"),pd:v("pd"),p:preisZahl(v("pd")),u:v("u"),img:v("img"),no:v("no"),at:v("at"),au:v("au"),status:v("status")||"ok"});
+  Object.assign(it,{n:v("n"),s:v("s"),k:v("k"),st:v("st"),pd:v("pd"),p:preisZahl(v("pd")),u:v("u"),img:v("img"),no:v("no"),q:v("q"),qu:v("qu"),at:v("at"),au:v("au"),status:v("status")||"ok"});
   if(!it.pd)it.p=null;
   dlgZu();verschieben(it.id,(parseInt(v("platz"))||ALL.length)-1);geaendert();
 });
@@ -512,7 +529,7 @@ async function adminSpeichern(){
   if(busy||!dirty)return;busy=true;adminLeiste();
   try{
     if(!ONLINE)throw new Error("offline");
-    const items=ALL.map(({id,n,s,k,st,p,pd,q,u,img,no,at,au,status})=>({id,n,s,k,st,p,pd,q,u,img,no,at,au,status}));
+    const items=ALL.map(({id,n,s,k,st,p,pd,q,qu,u,img,no,at,au,status})=>({id,n,s,k,st,p,pd,q,qu,u,img,no,at,au,status}));
     await schreiben(PFAD_LISTE,{items:[]},d=>{d.items=items;d.geaendert=new Date().toISOString()},"Wunschliste bearbeitet");
     dirty=false;hinweis("Gespeichert. Alle sehen jetzt die neue Liste.");
   }catch(err){hinweis("Speichern hat nicht geklappt. Prüf kurz dein Internet und versuch es nochmal.")}
