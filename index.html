@@ -46,6 +46,15 @@ a{color:inherit}
 .chip[aria-pressed="true"] small{color:var(--paper-3)}
 .bar .sort .chip{border-color:var(--paper-3);font-size:13px;padding:8px 13px}
 .bar .sort .chip[aria-pressed="true"]{background:var(--lav);color:var(--ink);border-color:var(--ink)}
+.preis{display:flex;align-items:center;gap:12px;padding:4px 2px 0;max-width:520px}
+.preis label{font-size:14px;color:var(--ink-2)}
+.preis output{font:600 14px/1 var(--sans);min-width:92px;text-align:right;white-space:nowrap}
+.preis input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent;cursor:pointer;--fill:100%}
+.preis input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;border:1px solid var(--ink);background:linear-gradient(to right,var(--lav) var(--fill),var(--paper) var(--fill))}
+.preis input[type=range]::-moz-range-track{height:6px;border-radius:99px;border:1px solid var(--ink);background:var(--paper)}
+.preis input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--lav)}
+.preis input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
+.preis input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
 
 
 .stats{padding:0 0 18px;border-bottom:1px solid var(--ink);font-size:15px;color:var(--ink-2)}
@@ -167,6 +176,11 @@ footer p{font-size:14px;color:var(--ink-3)}
       <button class="chip" data-sort="list" aria-pressed="true">Reihenfolge</button>
       <button class="chip" data-sort="price" aria-pressed="false" title="Tippen: günstig zuerst, nochmal: teuer zuerst, nochmal: aus">Preis</button>
       <button class="chip" data-hide aria-pressed="false">Nur offene</button>
+    </div>
+    <div class="preis">
+      <label for="maxpreis">Bis</label>
+      <input type="range" id="maxpreis" min="0" max="100" step="5" value="100" aria-describedby="maxwert">
+      <output id="maxwert" for="maxpreis">Alle Preise</output>
     </div>
   </div>
   <div class="stats" id="stats"></div>
@@ -338,7 +352,7 @@ function aufbereiten(){
   LISTE=admin?ALL:ALL.filter(it=>it.status!=="offline");
 }
 
-let cat="Alle", sort="list", hide=false, asking=null;
+let cat="Alle", sort="list", hide=false, asking=null, maxP=null;
 const fmt=n=>n.toLocaleString("de-DE")+" €";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -376,12 +390,12 @@ function adminZeile(it){
   </div>`;
 }
 function render(){
-  let list=LISTE.filter(i=>cat==="Alle"||i.k===cat).filter(i=>!(hide&&(taken[i.id]||i.v)));
+  let list=LISTE.filter(i=>cat==="Alle"||i.k===cat).filter(i=>!(hide&&(taken[i.id]||i.v))).filter(i=>maxP==null||(i.p!=null&&i.p<=maxP));
   const ord=i=>ALL.indexOf(i);
   const preis=(a,b,r)=>(a.p==null)-(b.p==null)||(a.p==null?ord(a)-ord(b):r*(a.p-b.p)||ord(a)-ord(b));
   list.sort(sort==="up"?(a,b)=>preis(a,b,1):sort==="down"?(a,b)=>preis(a,b,-1):(a,b)=>ord(a)-ord(b));
   const el=document.getElementById("list");
-  if(!list.length){el.innerHTML=`<p class="empty">Hier ist alles vergeben. Danke euch!</p>`;return}
+  if(!list.length){el.innerHTML=maxP!=null?`<p class="empty">Bis ${fmt(maxP)} ist gerade nichts dabei. Schieb den Regler etwas weiter.</p>`:`<p class="empty">Hier ist alles vergeben. Danke euch!</p>`;return}
   el.innerHTML=list.map(it=>{
     const off=it.status==="offline";
     const t=!!taken[it.id]||!!it.v||off;
@@ -413,7 +427,25 @@ function adminLeiste(){
   document.getElementById("adm-status").textContent=dirty?"Ungespeicherte Änderungen":"Alles gespeichert";
   document.getElementById("adm-save").disabled=!dirty||busy;
 }
-function all(){aufbereiten();renderFilters();renderStats();render();adminLeiste();setTimeout(wo)}
+// Preisregler: Obergrenze in 5-€-Schritten bis zum teuersten Wunsch; ganz rechts = alle Preise
+function reglerSetup(){
+  const r=document.getElementById("maxpreis");if(!r)return;
+  const ps=LISTE.map(i=>i.p).filter(p=>p!=null);
+  const top=Math.max(50,Math.ceil(Math.max(...ps,0)/50)*50);
+  r.max=top;r.min=0;
+  if(maxP==null)r.value=top;
+  reglerText();
+}
+function reglerText(){
+  const r=document.getElementById("maxpreis"),o=document.getElementById("maxwert");
+  const v=+r.value,top=+r.max;
+  maxP=v>=top?null:v;
+  o.textContent=maxP==null?"Alle Preise":fmt(maxP);
+  r.style.setProperty("--fill",(v/top*100)+"%");
+  r.setAttribute("aria-valuetext",o.textContent);
+}
+document.addEventListener("input",e=>{if(e.target.id==="maxpreis"){reglerText();render();setTimeout(wo)}});
+function all(){aufbereiten();renderFilters();renderStats();reglerSetup();render();adminLeiste();setTimeout(wo)}
 function geaendert(){dirty=true;all()}
 function verschieben(id,ziel){
   const i=ALL.findIndex(x=>x.id===id);if(i<0)return;
@@ -524,7 +556,7 @@ function wo(){
   for(const it of items){if(it.getBoundingClientRect().top<=mitte)akt=it;else break}
   const i=ALL.find(x=>x.id===akt.dataset.id);if(!i||i.o==null)return;
   const anzahl=ALL.filter(x=>x.status!=="offline").length;
-  el.innerHTML=cat==="Alle"&&!hide&&sort==="list"?`Platz ${i.o+1}<span>von ${anzahl}</span>`:`Platz ${i.o+1}<span>· ${items.indexOf(akt)+1} von ${items.length}${cat!=="Alle"?" in "+esc(cat):""}</span>`;
+  el.innerHTML=cat==="Alle"&&!hide&&sort==="list"&&maxP==null?`Platz ${i.o+1}<span>von ${anzahl}</span>`:`Platz ${i.o+1}<span>· ${items.indexOf(akt)+1} von ${items.length}${cat!=="Alle"?" in "+esc(cat):""}${maxP!=null?" bis "+fmt(maxP):""}</span>`;
   el.classList.add("on");
 }
 addEventListener("scroll",()=>requestAnimationFrame(wo),{passive:true});
