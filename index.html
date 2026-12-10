@@ -99,6 +99,8 @@ body.dlg-offen{overflow:hidden}
 .meta{font-size:15px;color:var(--ink-2);margin-bottom:16px}
 .meta b{color:var(--ink);font-weight:600}
 .meta .q{color:var(--ink-3)}
+.alt{display:inline-block;font-size:14px;color:var(--ink-2);margin:-4px 0 16px;text-decoration:underline;text-decoration-color:var(--lav);text-decoration-thickness:3px;text-underline-offset:4px}
+a.alt:hover{color:var(--ink)}
 .note{background:var(--field);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--ink-2);margin-bottom:16px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:end}
 .btn{font:600 13.5px/1 var(--sans);border:1px solid var(--ink);border-radius:999px;padding:12px 14px;background:none;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap;text-align:center;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
@@ -192,6 +194,8 @@ footer p{font-size:14px;color:var(--ink-3)}
     <label>Link zum Produkt<input name="u" type="url" placeholder="https://…"></label>
     <label>Bild-Adresse<input name="img" placeholder="https://… (lange drücken → Bildadresse kopieren)"></label>
     <label>Notiz<textarea name="no" rows="2"></textarea></label>
+    <label>Alternative (Text)<input name="at" placeholder="z. B. Kleinere Version: 6 QT für 199 $"></label>
+    <label>Alternative (Link)<input name="au" type="url" placeholder="https://…"></label>
     <label>Status<select name="status"><option value="ok">Verfügbar</option><option value="vergriffen">Vergriffen</option><option value="offline">Offline</option></select></label>
     <p class="fehler" id="form-fehler" hidden></p>
     <button class="btn primary">Übernehmen</button>
@@ -203,7 +207,7 @@ footer p{font-size:14px;color:var(--ink-3)}
 
 <script>
 const ITEMS = [
- {n:"Made In Stainless Clad Rondeau, 10 QT",s:"Rondeau-Topf, 9,5 Liter",k:"Küche",st:"Made In",p:214,pd:"249 $",u:"https://madeincookware.com/products/stainless-clad-rondeau/10-quart",i:"https://cdn.sanity.io/images/fr9flhkd/main/7b0bb1ba7b03861657f4e5a6d6dcdc979776249d-1080x1080.jpg?auto=format&q=75&w=1280"},
+ {n:"Made In Stainless Clad Rondeau, 10 QT",s:"Rondeau-Topf, 9,5 Liter",k:"Küche",st:"Made In",p:214,pd:"249 $",u:"https://madeincookware.com/products/stainless-clad-rondeau/10-quart",at:"Kleinere Version: 6 QT (ca. 5,7 Liter) für 199 $",au:"https://madeincookware.com/products/stainless-clad-rondeau/6-quart",i:"https://cdn.sanity.io/images/fr9flhkd/main/7b0bb1ba7b03861657f4e5a6d6dcdc979776249d-1080x1080.jpg?auto=format&q=75&w=1280"},
  {n:"LODGE – Deluxe Edition",s:"Gruppenspiel",k:"Brettspiel",st:"Pickpocket Games",p:60,pd:"69,99 $",u:"https://pickpocketgames.com/products/lodge?variant=48832798589168",i:"https://pickpocketgames.com/cdn/shop/files/Lodge-Retail1.png?v=1771352067",no:"Die Deluxe Edition wäre geil, evtl. mit Expansion. Ist ein mega süßes Gruppenspiel."},
  {n:"Gastroback Design Toaster Advanced 4S",s:"Toaster",k:"Küche",st:"Gastroback",p:74.99,pd:"74,99 €",u:"https://www.gastroback.de/produkte/tee-wasserkocher-fruehstueck/toaster/1736/design-toaster-advanced-4s",i:"https://www.gastroback.de/media/image/97/09/6d/42394_Design-Toaster-Advanced-4S_web-main.jpg",no:"Gerade im Angebot."},
  {n:"Solid Wiggles – Jelly Shots and Cakes",s:"Kochbuch über Jello Shots",k:"Buch",st:"Thalia",p:22.99,pd:"22,99 €",u:"https://www.thalia.de/shop/home/artikeldetails/A1076937404",i:"https://images.thalia.media/07/-/9c5d07a444d5499c9895be8dddd7e2c6/solid-wiggles-gebundene-ausgabe-jena-derman-englisch.jpeg",no:"Sagt mal Bescheid, sonst kaufe ich es mir selbst."},
@@ -247,7 +251,7 @@ const ITEMS = [
 const slug=n=>n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
 // Startliste (wird durch wunschliste/liste.json aus dem Daten-Repo ersetzt, sobald die existiert)
 let ALL=ITEMS.map(it=>({id:slug(it.n),n:it.n,s:it.s||"",k:it.k||"",st:it.st||"",p:it.p??null,pd:it.pd||"",q:it.q||"",u:it.u||"",
-  img:it.i?".bilder/"+slug(it.n)+".jpg":"",no:it.no||"",status:it.v?"vergriffen":"ok"}));
+  img:it.i?".bilder/"+slug(it.n)+".jpg":"",no:it.no||"",at:it.at||"",au:it.au||"",status:it.v?"vergriffen":"ok"}));
 let LISTE=[]; // was gerade angezeigt wird
 
 // Speicher: JSON-Dateien im GitHub-Repo grundkurs-daten. Token = fein eingestellter Token, nur für dieses eine Repo.
@@ -388,6 +392,7 @@ function render(){
         <div class="sub">${esc(it.s)}</div>
         <p class="meta"><b>${it.v?"Gerade vergriffen":it.pd?esc(it.pd):it.p!=null?"ca. "+fmt(it.p):"Preis im Shop"}</b>${it.q?` <span class="q">bei ${esc(it.q)}</span>`:""}${it.st?" · "+esc(it.st):""}</p>
         ${it.no?`<div class="note">${esc(it.no)}</div>`:""}
+        ${it.at?(it.au&&!admin?`<a class="alt" href="${esc(it.au)}" target="_blank" rel="noopener">${esc(it.at)} →</a>`:`<p class="alt">${esc(it.at)}</p>`):""}
       </div>
       <div class="actions">
         ${admin?adminZeile(it):it.v?`<button class="btn" disabled title="Gerade nicht erhältlich">Im Shop ansehen →</button><button class="btn" disabled title="Vergriffen, kann gerade nicht verschenkt werden">Vergriffen</button>`:`<a class="btn" href="${esc(it.u)}" target="_blank" rel="noopener">Im Shop ansehen →</a>
@@ -418,7 +423,7 @@ const F=()=>document.getElementById("form");
 function formOeffnen(id){
   bearbeite=id;const it=id?ALL.find(x=>x.id===id):{status:"ok"};
   const f=F();
-  for(const k of ["n","s","k","st","pd","u","img","no","status"])f.elements[k].value=it[k]||(k==="status"?"ok":"");
+  for(const k of ["n","s","k","st","pd","u","img","no","at","au","status"])f.elements[k].value=it[k]||(k==="status"?"ok":"");
   f.elements.platz.value=id?ALL.indexOf(it)+1:ALL.length+1;f.elements.platz.max=ALL.length+(id?0:1);
   document.getElementById("form-titel").textContent=id?"Eintrag bearbeiten":"Neuer Eintrag";
   document.getElementById("form-fehler").hidden=true;
@@ -430,11 +435,12 @@ function preisZahl(t){const m=String(t).replace(/\./g,"").match(/(\d+)(?:,(\d{1,
 document.getElementById("form").addEventListener("submit",e=>{
   e.preventDefault();const f=F(), v=k=>f.elements[k].value.trim();
   const fehler=[];if(!v("n"))fehler.push("Name fehlt.");if(v("u")&&!/^https?:\/\//.test(v("u")))fehler.push("Der Link muss mit https:// anfangen.");
+  if(v("au")&&!/^https?:\/\//.test(v("au")))fehler.push("Der Alternativ-Link muss mit https:// anfangen.");
   if(v("img")&&!/^(https?:\/\/|\.bilder\/)/.test(v("img")))fehler.push("Die Bild-Adresse muss mit https:// anfangen.");
   if(fehler.length){const el=document.getElementById("form-fehler");el.textContent=fehler.join(" ");el.hidden=false;return}
   let it=bearbeite?ALL.find(x=>x.id===bearbeite):null;
   if(!it){let id=slug(v("n"))||"wunsch",n=2;while(ALL.some(x=>x.id===id))id=slug(v("n")).slice(0,36)+"-"+n++;it={id};ALL.push(it)}
-  Object.assign(it,{n:v("n"),s:v("s"),k:v("k"),st:v("st"),pd:v("pd"),p:preisZahl(v("pd")),u:v("u"),img:v("img"),no:v("no"),status:v("status")||"ok"});
+  Object.assign(it,{n:v("n"),s:v("s"),k:v("k"),st:v("st"),pd:v("pd"),p:preisZahl(v("pd")),u:v("u"),img:v("img"),no:v("no"),at:v("at"),au:v("au"),status:v("status")||"ok"});
   if(!it.pd)it.p=null;
   dlgZu();verschieben(it.id,(parseInt(v("platz"))||ALL.length)-1);geaendert();
 });
@@ -443,7 +449,7 @@ async function adminSpeichern(){
   if(busy||!dirty)return;busy=true;adminLeiste();
   try{
     if(!ONLINE)throw new Error("offline");
-    const items=ALL.map(({id,n,s,k,st,p,pd,q,u,img,no,status})=>({id,n,s,k,st,p,pd,q,u,img,no,status}));
+    const items=ALL.map(({id,n,s,k,st,p,pd,q,u,img,no,at,au,status})=>({id,n,s,k,st,p,pd,q,u,img,no,at,au,status}));
     await schreiben(PFAD_LISTE,{items:[]},d=>{d.items=items;d.geaendert=new Date().toISOString()},"Wunschliste bearbeitet");
     dirty=false;hinweis("Gespeichert. Alle sehen jetzt die neue Liste.");
   }catch(err){hinweis("Speichern hat nicht geklappt. Prüf kurz dein Internet und versuch es nochmal.")}
