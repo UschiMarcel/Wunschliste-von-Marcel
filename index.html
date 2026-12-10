@@ -48,7 +48,9 @@ a{color:inherit}
 .bar .sort .chip[aria-pressed="true"]{background:var(--lav);color:var(--ink);border-color:var(--ink)}
 .preis{display:flex;align-items:center;gap:12px;padding:4px 2px 0;max-width:520px}
 .preis label{font-size:14px;color:var(--ink-2)}
-.preis output{font:600 14px/1 var(--sans);min-width:92px;text-align:right;white-space:nowrap}
+.preis output{font:600 14px/1 var(--sans);min-width:92px;text-align:right;white-space:nowrap;cursor:text;padding:8px 10px;margin:-8px -10px;border-radius:10px;-webkit-user-select:none;user-select:none}
+.preis output:hover{background:var(--paper-2)}
+#maxein{width:92px;font:600 14px/1 var(--sans);color:var(--ink);background:var(--field);border:1px solid var(--ink);border-radius:10px;padding:7px 10px;text-align:right}
 .preis input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent;cursor:pointer;--fill:100%}
 .preis input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;border:1px solid var(--ink);background:linear-gradient(to right,var(--lav) var(--fill),var(--paper) var(--fill))}
 .preis input[type=range]::-moz-range-track{height:6px;border-radius:99px;border:1px solid var(--ink);background:var(--paper)}
@@ -180,7 +182,8 @@ footer p{font-size:14px;color:var(--ink-3)}
     <div class="preis">
       <label for="maxpreis">Bis</label>
       <input type="range" id="maxpreis" min="0" max="100" step="5" value="100" aria-describedby="maxwert">
-      <output id="maxwert" for="maxpreis">Alle Preise</output>
+      <output id="maxwert" for="maxpreis" tabindex="0" title="Doppelklick: Betrag eintippen">Alle Preise</output>
+      <input type="text" id="maxein" inputmode="decimal" aria-label="Maximalpreis in Euro" hidden>
     </div>
   </div>
   <div class="stats" id="stats"></div>
@@ -433,18 +436,42 @@ function reglerSetup(){
   const ps=LISTE.map(i=>i.p).filter(p=>p!=null);
   const top=Math.max(50,Math.ceil(Math.max(...ps,0)/50)*50);
   r.max=top;r.min=0;
-  if(maxP==null)r.value=top;
-  reglerText();
+  if(maxP==null){r.value=top;reglerText()}
+  else{r.value=Math.min(top,Math.round(maxP/5)*5);reglerText(maxP>=top?null:maxP)}
 }
-function reglerText(){
+function reglerText(exakt){
   const r=document.getElementById("maxpreis"),o=document.getElementById("maxwert");
   const v=+r.value,top=+r.max;
-  maxP=v>=top?null:v;
+  maxP=exakt!==undefined?exakt:(v>=top?null:v);
   o.textContent=maxP==null?"Alle Preise":fmt(maxP);
   r.style.setProperty("--fill",(v/top*100)+"%");
   r.setAttribute("aria-valuetext",o.textContent);
 }
 document.addEventListener("input",e=>{if(e.target.id==="maxpreis"){reglerText();render();setTimeout(wo)}});
+// Betrag per Hand: Doppelklick (am Handy: Tippen) auf die Zahl
+function eingabeOeffnen(){
+  const o=document.getElementById("maxwert"),f=document.getElementById("maxein");
+  f.value=maxP==null?"":String(maxP).replace(".",",");f.placeholder="z. B. 80";
+  o.hidden=true;f.hidden=false;f.focus();f.select();
+}
+function eingabeZu(uebernehmen){
+  const o=document.getElementById("maxwert"),f=document.getElementById("maxein"),r=document.getElementById("maxpreis");
+  if(f.hidden)return;
+  if(uebernehmen){
+    const t=f.value.trim().replace(/[€\s]/g,"").replace(/\./g,"").replace(",",".");
+    const n=t===""?null:parseFloat(t);
+    if(n==null||!isFinite(n)||n>=+r.max){r.value=r.max;reglerText()}
+    else{const v=Math.max(0,n);r.value=Math.min(+r.max,Math.round(v/5)*5);reglerText(v)}
+    render();setTimeout(wo);
+  }
+  f.hidden=true;o.hidden=false;o.focus();
+}
+const _o=document.getElementById("maxwert"),_f=document.getElementById("maxein");
+_o.addEventListener("dblclick",eingabeOeffnen);
+_o.addEventListener("click",()=>{if(matchMedia("(pointer:coarse)").matches)eingabeOeffnen()});
+_o.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();eingabeOeffnen()}});
+_f.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();eingabeZu(true)}if(e.key==="Escape"){e.preventDefault();eingabeZu(false)}});
+_f.addEventListener("blur",()=>eingabeZu(true));
 function all(){aufbereiten();renderFilters();renderStats();reglerSetup();render();adminLeiste();setTimeout(wo)}
 function geaendert(){dirty=true;all()}
 function verschieben(id,ziel){
